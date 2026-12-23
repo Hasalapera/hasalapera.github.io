@@ -1,0 +1,42 @@
+{
+  "name": "Hasala Perera",
+  "initials": "HP",
+  "headline": ["Logic", "Creativity"],
+  "roles": ["Software Engineering", "Full Stack", "DevOps"],
+  "status": "Open to internships",
+  "portrait": {
+    "photo": "",
+    "sketch": "",
+    "darkSketch": "",
+    "alt": "Hasala Perera"
+  },
+  "about": "I study ICT at the University of Ruhuna. I’m learning full-stack development and exploring how to deploy and run the software I build.",
+  "interests": ["Cricket", "Gaming", "Travel"],
+  "journey": [
+    {
+      "type": "Education",
+      "title": "ICT undergraduate",
+      "place": "Faculty of Technology, University of Ruhuna",
+      "dates": "",
+      "description": ""
+    }
+  ],
+  "projects": [],
+  "cv": "",
+  "email": "",
+  "labels": {
+    "home": "Home",
+    "about": "About me",
+    "journey": "My Journey",
+    "work": "View work",
+    "cv": "View CV",
+    "contact": "Contact",
+    "theme": "Switch theme",
+    "slider": "Compare sketch and photo",
+    "hint": "Drag to explore"
+  },
+  "theme": {
+    "light": ["#FFFFFF", "#090909", "#222222"],
+    "dark": ["#111111", "#F3F8F7", "#F5F5F5"]
+  }
+}

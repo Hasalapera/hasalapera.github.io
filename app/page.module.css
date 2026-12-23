@@ -1,0 +1,328 @@
+.hero,
+.story {
+  min-height: 100svh;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.hero {
+  overflow: hidden;
+}
+.hero header {
+  position: absolute;
+  top: 5vh;
+  left: 8%;
+  right: 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.hero strong {
+  font: 600 28px "Space Grotesk Variable";
+  letter-spacing: -1.8px;
+}
+.hero strong:after,
+.stage i:after {
+  content: "";
+  display: block;
+  border-top: 2px solid;
+  height: 6px;
+  border-radius: 50%;
+  transform: rotate(-2deg);
+}
+.hero header span {
+  font-size: 13px;
+}
+.hero header span:before {
+  content: "";
+  display: inline-block;
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  margin-right: 9px;
+  background: currentColor;
+}
+.rail {
+  position: fixed;
+  z-index: 5;
+  top: 50%;
+  left: 2vw;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  box-shadow: 0 5px 25px #8882;
+  border: 1px solid #8884;
+  border-radius: 22px;
+  padding: 6px;
+  gap: 6px;
+}
+.rail a,
+.rail button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  position: relative;
+}
+.rail a:hover,
+.rail button:hover {
+  background: #8882;
+}
+.rail a[aria-current] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.rail span {
+  display: none;
+  position: absolute;
+  left: 115%;
+  white-space: nowrap;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 7px;
+}
+.rail a:is(:hover, :focus-visible) span {
+  display: block;
+}
+.stage {
+  position: relative;
+  width: 100%;
+  height: 32vw;
+}
+.stage h1 {
+  font: 200 7.3vw/1 "Inter Variable";
+  letter-spacing: -0.095em;
+  position: absolute;
+  left: 10%;
+  right: 4%;
+  top: 35%;
+  margin: 0;
+}
+.stage b {
+  font-size: 0.54em;
+  font-weight: 200;
+  vertical-align: middle;
+}
+.stage i {
+  position: absolute;
+  right: 0;
+  font:
+    italic 7.2vw/1 Georgia,
+    serif;
+  letter-spacing: -0.065em;
+}
+.roles {
+  position: absolute;
+  top: 64%;
+  right: 4%;
+  font-size: 1.18vw;
+  letter-spacing: -0.025em;
+  white-space: pre;
+}
+.roles a {
+  display: block;
+  text-align: right;
+  text-decoration: underline;
+}
+.reveal {
+  position: relative;
+  margin: auto;
+  width: 31vw;
+  height: 31vw;
+}
+.disc,
+.sketch {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 700 16vw/1 "Space Grotesk Variable";
+  letter-spacing: -0.13em;
+  padding-right: 0.12em;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.disc {
+  background: var(--ink);
+  color: var(--bg);
+}
+.sketch {
+  background:
+    repeating-linear-gradient(125deg, #8883 0 1px, transparent 1px 4px),
+    var(--bg);
+  border: 1px solid var(--ink);
+  color: var(--bg);
+  -webkit-text-stroke: 1.5px var(--ink);
+}
+.reveal:before,
+.reveal:after {
+  content: "";
+  position: absolute;
+  inset: -4%;
+  border: 1px dashed #8888;
+  border-radius: 50%;
+}
+.reveal:after {
+  inset: -8% -3%;
+  transform: rotate(36deg);
+  border: 1px solid #8885;
+  z-index: -1;
+}
+.reveal img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--bg);
+}
+.night {
+  display: none;
+}
+:global([data-theme="dark"]) .night {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  :global(html:not([data-theme])) .night {
+    display: block;
+  }
+}
+.line {
+  height: 114%;
+  position: absolute;
+  top: -7%;
+  width: 1px;
+  background: #888;
+}
+.line span {
+  position: absolute;
+  bottom: 0;
+  transform: translate(-50%, 50%);
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  border: 1px solid;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  font-size: 20px;
+}
+.reveal input {
+  position: absolute;
+  inset: -6% 0;
+  width: 100%;
+  height: 120%;
+  opacity: 0;
+  cursor: ew-resize;
+  margin: 0;
+}
+.reveal:focus-within .line span {
+  outline: 2px dashed;
+  outline-offset: 4px;
+}
+.reveal small,
+.story em {
+  font: 500 25px "Caveat Variable";
+}
+.reveal small {
+  position: absolute;
+  top: 115%;
+  width: 100%;
+  text-align: center;
+  transform: rotate(-4deg);
+}
+.down {
+  position: absolute;
+  bottom: 5%;
+  right: 5%;
+  font-size: 14px;
+}
+.story {
+  align-content: center;
+  padding: 12vh 12vw;
+  border-top: 1px solid #8884;
+  text-align: center;
+}
+.story h2 {
+  font: 600 clamp(40px, 7vw, 112px) "Space Grotesk Variable";
+  margin: 0 0 30px;
+  letter-spacing: -0.07em;
+}
+.story p {
+  max-width: 50ch;
+  font-size: clamp(18px, 2vw, 30px);
+}
+.story h3 {
+  font-size: 26px;
+  margin: 0.3em;
+}
+@media (max-width: 850px), (max-aspect-ratio: 1/1) {
+  .rail {
+    flex-direction: row;
+    left: 50%;
+    top: auto;
+    bottom: 16px;
+    transform: translateX(-50%);
+  }
+  .rail a:is(:hover, :focus-visible) span {
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 120%;
+  }
+  .hero header {
+    left: 5%;
+    top: 3vh;
+  }
+  .hero strong {
+    font-size: 21px;
+  }
+  .hero header span {
+    font-size: 11px;
+  }
+  .stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: auto;
+    gap: 4vh;
+    margin: 15vh 0 16vh;
+  }
+  .stage h1,
+  .stage i,
+  .roles {
+    position: static;
+  }
+  .stage h1 {
+    font-size: 10vw;
+  }
+  .stage i {
+    display: inline-block;
+    font-size: 10vw;
+  }
+  .reveal {
+    width: min(62vw, 35svh);
+    height: min(62vw, 35svh);
+  }
+  .disc,
+  .sketch {
+    font-size: min(32vw, 18svh);
+  }
+  .roles {
+    font-size: clamp(12px, 3.5vw, 19px);
+    margin-top: 60px;
+  }
+  .down {
+    display: none;
+  }
+}
+@media (max-height: 550px) {
+  .stage {
+    margin: 100px 0 120px;
+  }
+  .down {
+    display: none;
+  }
+}
