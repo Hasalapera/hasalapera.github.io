@@ -73,6 +73,14 @@
   "projects": [],
   "journey": [
     {
+      "id": "13c8f93b-c4a0-4cd7-8534-72b0cc22930a",
+      "visible": true,
+      "type": "education",
+      "title": "Secondary Education",
+      "place": "Sripalee College - Horana",
+      "current": false
+    },
+    {
       "id": "education-01",
       "type": "education",
       "visible": true,
