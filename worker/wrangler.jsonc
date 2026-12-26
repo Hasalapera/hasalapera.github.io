@@ -16,6 +16,6 @@
   "images": { "binding": "IMAGES" },
   "vars": {
     "ADMIN_ORIGIN": "https://hasala-portfolio-admin.hasalapera.workers.dev",
-    "ALLOW_WRITES": "false"
+    "ALLOW_WRITES": "true"
   }
 }

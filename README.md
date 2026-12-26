@@ -25,7 +25,7 @@ Upload a trusted PDF for the CV or a still JPEG, PNG or WebP image up to 8 MB an
 
 ## GitHub owner access
 
-The separate Cloudflare editor uses GitHub App authorization. Its configuration is in `worker/wrangler.jsonc`. Start with read-only access. The hosted dashboard reads main, which can differ from your local files and the gh-pages review build. Check the source revision before enabling writes. The local editor continues saving only to disk.
+The separate Cloudflare editor uses GitHub App authorization. Its configuration is in `worker/wrangler.jsonc`. Only the authorized owner can publish. Each push to main triggers the Pages workflow. A successful build deploys the public out/ directory. The /admin/ page links to the separate Worker. Changes to the hosted editor require a separate Worker deployment. Set ALLOW_WRITES to "false" and redeploy the Worker to disable publishing. The local editor saves only to disk.
 
 ## Verify a local change
 
@@ -62,4 +62,4 @@ Hidden content and unlinked public files may still be accessible. Keep private d
 
 ## Public sections and next steps
 
-The homepage shows enabled sections with visible content. Each visible project gets a static page at `/projects/<slug>/`. Rebuild after changing content. Worker login and the GitHub publishing API are planned. The project list is empty by design. No database or account is needed for this local preview.
+The homepage shows enabled sections with visible content. Each visible project gets a static page at `/projects/<slug>/`. Rebuild after changing content. The project list is empty by design. No database or account is needed for this local preview.

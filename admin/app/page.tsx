@@ -179,7 +179,7 @@ export default function Editor() {
         }}>Discard</button>
         <button className={s.primary} disabled={busy || readOnly || !dirty || !validation.success} onClick={() => {
           if (!confirm(base.remote ?
-            "Commit this draft and its media to public GitHub main? Hidden records will also be public. Live deployment is separate." :
+            "Commit this draft and its media to public GitHub main? Hidden records will also be public. A successful build will update the live site automatically." :
             "Save to local portfolio files? Hidden records and media will also be public in a future export.")) return;
           void run(async () => {
             const result = await request("/save", JSON.stringify({ version: base.version, head: base.head, content: draft }));
