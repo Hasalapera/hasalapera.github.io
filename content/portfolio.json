@@ -167,9 +167,9 @@
   },
   "seo": {},
   "footer": {
-    "visible": false,
-    "showName": false,
-    "showBackToTop": false
+    "visible": true,
+    "showName": true,
+    "showBackToTop": true
   },
   "email": "hasalashe777@gmail.com",
   "portrait": {
