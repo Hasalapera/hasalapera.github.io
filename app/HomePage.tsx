@@ -1,7 +1,5 @@
+import { PortfolioPage } from "../components/layout/PortfolioPage";
 import type { Metadata } from "next";
-import { Fragment } from "react";
-import { StudioRail } from "../components/layout/StudioRail";
-import { resolvePage } from "../components/sections/SectionRenderer";
 import { portfolio } from "../lib/content/load";
 import { homepageMetadata, personData, serializeJsonLd } from "../lib/seo/metadata";
 import { siteConfig } from "../lib/seo/urls";
@@ -15,23 +13,12 @@ if (typeof metadata.description === "string" && metadata.description.length > 20
 }
 
 export default function Page() {
-  const { sections, items } = resolvePage(portfolio);
-
   return (
     <>
       {person && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(person) }} />
       )}
-      <StudioRail
-        items={items}
-        sectionIds={sections.map(section => section.id)}
-        themeLabel={portfolio.labels.theme}
-      />
-      <main>
-        {sections.map(section => (
-          <Fragment key={section.id}>{section.render(section, sections)}</Fragment>
-        ))}
-      </main>
+      <PortfolioPage portfolio={portfolio} />
     </>
   );
 }

@@ -1,0 +1,110 @@
+.section {
+  min-block-size: 100svh;
+  display: grid;
+  align-items: center;
+  padding: var(--section-space) var(--page-gutter);
+  padding-block-end: calc(var(--section-space) + var(--rail-clearance));
+  border-block-start: 1px solid var(--rule);
+}
+
+.content {
+  inline-size: min(100%, 42rem);
+  min-inline-size: 0;
+  margin-inline: auto;
+  display: grid;
+  gap: var(--content-gap);
+  justify-items: start;
+  overflow-wrap: anywhere;
+  font-size: clamp(1.0625rem, 0.82rem + 0.6vw, 1.375rem);
+}
+
+.content h2 {
+  margin: 0 0 0.3em;
+  font: 600 clamp(2.5rem, 1rem + 5vw, 5.5rem)/1.05 var(--font-heading);
+  letter-spacing: -0.065em;
+  text-wrap: balance;
+}
+
+/* A tapered stroke follows the width and ink of the actual heading. */
+.content h2::after {
+  content: "";
+  display: block;
+  inline-size: 78%;
+  block-size: 0.16em;
+  margin-block-start: 0.08em;
+  background: currentColor;
+  clip-path: polygon(0 69%, 12% 42%, 34% 19%, 53% 13%, 83% 22%, 100% 50%,
+    78% 39%, 52% 36%, 29% 49%, 8% 76%, 0 93%, 4% 70%);
+}
+
+.content p {
+  margin: 0;
+  max-inline-size: 52ch;
+  text-wrap: pretty;
+}
+
+.content em {
+  font: var(--handwriting);
+}
+
+.content h3 {
+  font: 600 clamp(1.375rem, 2vw, 1.875rem)/1.2 var(--font-heading);
+  letter-spacing: -0.035em;
+  margin: 0.25em 0;
+}
+
+.content > a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.section[data-wide] .content {
+  inline-size: min(100%, 78rem);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.section[data-split] {
+  grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+  column-gap: 3vw;
+  padding-inline-start: max(10vw, 6.5rem);
+  padding-inline-end: 4vw;
+}
+
+.art {
+  width: 100%;
+  max-width: 58rem;
+  justify-self: center;
+}
+
+.art :is(img, svg) {
+  width: 100%;
+  height: auto;
+  max-height: 72svh;
+  object-fit: contain;
+}
+
+.section[data-split] h2 {
+  font-size: clamp(2.5rem, 5.3vw, 6.25rem);
+}
+
+@media (max-width: 850px), (max-aspect-ratio: 1/1) {
+  .section[data-split] {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    padding-inline: var(--page-gutter);
+    gap: var(--content-gap);
+  }
+
+  .art {
+    max-width: 40rem;
+  }
+
+  .art :is(img, svg) {
+    max-height: 39svh;
+  }
+
+  .section[data-split] h2 {
+    font-size: clamp(2.5rem, 9vw, 4.5rem);
+  }
+}

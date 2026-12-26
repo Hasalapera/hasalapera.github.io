@@ -44,3 +44,10 @@ credentials*
 *token*.txt
 *token*.json
 .tokens
+
+# Local Cloudflare state and secrets
+.wrangler/
+.dev.vars*
+
+# Local owner setup guide
+/worker/SETUP.md

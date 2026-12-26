@@ -1,0 +1,296 @@
+.actions, .social, .footer, .detail header, .detail nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .7rem;
+  font: 600 1rem/1.35 var(--font-body);
+}
+.actions :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .6rem 1.1rem;
+  border: 1px solid var(--ink);
+  border-radius: 3rem;
+}
+.actions :is(a:first-child, button[aria-pressed="true"]),
+.actions :is(a, button):hover {
+  color: var(--bg);
+  background: var(--ink);
+}
+.timeline {
+  width: 100%;
+  margin: 1rem 0 0 .5rem;
+  border-inline-start: 1px solid var(--border);
+}
+.timeline article {
+  position: relative;
+  padding: 0 0 2rem 1.7rem;
+}
+.timeline article::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: .4em;
+  width: 10px;
+  height: 10px;
+  background: var(--bg);
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+}
+.timeline strong {
+  font: 600 1.65rem/1.25 var(--font-heading);
+}
+.timeline article h3 {
+  font: 500 1.05em/1.4 var(--font-body);
+  letter-spacing: -.02em;
+  margin: .65rem 0 .1rem;
+}
+.timeline p {
+  color: var(--muted-text);
+  font-size: .9em;
+}
+.timeline em {
+  display: block;
+  margin-top: .4rem;
+}
+.email {
+  display: flex;
+  align-items: center;
+  border-radius: .8rem;
+  border: 1px solid var(--border);
+  padding-inline-start: 1rem;
+  max-width: 100%;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.email span {
+  user-select: all;
+  flex: 1;
+}
+.email button, .detail header button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.email small:not(:empty) {
+  flex-basis: 100%;
+  padding-bottom: .5rem;
+}
+.social {
+  gap: 1.5rem;
+}
+.social a, .footer a, .detail nav a {
+  text-decoration: underline;
+  text-underline-offset: .35em;
+}
+.footer {
+  border-top: 1px solid var(--rule);
+  justify-content: space-between;
+  margin-inline: var(--page-gutter);
+  padding-block: 2rem calc(2rem + var(--rail-clearance));
+}
+.stack, .certs, .gallery {
+  width: 100%;
+  margin-top: 1.25rem;
+}
+.stack, .certs {
+  position: relative;
+  min-height: 25rem;
+}
+.layer button {
+  width: 50%;
+  display: grid;
+  grid-template-columns: 4fr 5fr;
+  gap: 1.5rem;
+  align-items: center;
+  text-align: left;
+  min-height: 5.5rem;
+  font: 600 clamp(1.25rem, 2vw, 2rem) var(--font-heading);
+}
+.layer button img {
+  width: 100%;
+  max-height: 8rem;
+  object-fit: contain;
+}
+.layer button:not(:has(img))::before {
+  content: "";
+  height: 4rem;
+  background: var(--surface);
+  border: 1px solid var(--ink);
+  transform: scale(.72) skewY(-10deg) skewX(34deg);
+  box-shadow: -5px 5px 0 var(--bg), -6px 6px 0 var(--ink);
+}
+.layer button[aria-expanded=true]::before {
+  background: repeating-linear-gradient(120deg, var(--ink) 0 1px, var(--bg) 1px 4px);
+}
+.layer button[aria-expanded=true] span {
+  text-decoration: underline;
+  text-underline-offset: .4em;
+}
+.layer dl, .preview {
+  position: absolute;
+  inset: 0 0 0 53%;
+  margin: 0;
+  padding: 1rem;
+  overflow: auto;
+}
+.layer dt {
+  font: 600 1.5rem var(--font-heading);
+}
+.layer dd {
+  margin: 0 0 1.4rem;
+  font-size: 1rem;
+}
+.layer dd em {
+  margin-right: .5rem;
+}
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: var(--content-gap);
+}
+.card {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+}
+.card:is(:hover,:focus-visible) {
+  background: var(--surface);
+}
+.card h3 {
+  margin-top: 1rem;
+}
+.card small, .certName small {
+  font-size: 1rem;
+  color: var(--muted-text);
+}
+.cover {
+  position: relative;
+  aspect-ratio: 16/10;
+}
+.cover img, .cover div {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--bg);
+}
+.card:is(:hover,:focus-visible) .cover [data-switch=true] {
+  opacity: 0;
+}
+.certName {
+  width: 45%;
+  padding: 1rem;
+  text-align: start;
+  border-bottom: 1px solid var(--rule);
+}
+.certName strong, .certName small {
+  display: block;
+}
+.certName[aria-expanded=true], button.certName:hover {
+  background: var(--surface);
+  border-radius: .75rem;
+}
+.certName[aria-expanded]::before {
+  content: "↗";
+  float: right;
+}
+.preview img {
+  width: 100%;
+  height: 80%;
+  object-fit: contain;
+}
+.preview .actions {
+  justify-content: center;
+}
+.detail {
+  max-width: 90rem;
+  margin: auto;
+  padding: 2rem var(--page-gutter);
+  overflow-wrap: anywhere;
+}
+.detail header, .detail nav {
+  justify-content: space-between;
+  padding-block: 1rem;
+}
+.detail h1 {
+  font: 600 clamp(2.5rem, 5vw, 5rem)/1 var(--font-heading);
+  letter-spacing: -.06em;
+  margin: 0;
+}
+.detail h2 {
+  font: 600 1.8rem var(--font-heading);
+  margin: 0;
+}
+.detail p {
+  max-width: 58ch;
+}
+.overview, .facts {
+  display: grid;
+  grid-template-columns: 4fr 6fr;
+  align-items: center;
+  gap: 3rem;
+  padding-block: 4rem;
+  border-bottom: 1px solid var(--rule);
+}
+.overview:not(:has(.screen)) {
+  grid-template-columns: 1fr;
+}
+.facts {
+  align-items: start;
+}
+.screen {
+  min-width: 0;
+}
+.screen > img, .detail > img {
+  width: 100%;
+  height: auto;
+}
+.detail > img {
+  margin-top: 2rem;
+}
+@media (max-width: 850px), (max-aspect-ratio: 1/1) {
+  .stack, .certs {
+    min-height: 0;
+  }
+  .layer button, .certName {
+    width: 100%;
+  }
+  .layer dl, .preview {
+    position: static;
+  }
+  .preview img {
+    height: auto;
+  }
+  .overview, .facts, .gallery {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+    padding-block: 2rem;
+  }
+  .actions :is(button, a) {
+    padding-inline: .85rem;
+    font-size: .9rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-hover]) .cover [data-switch=true] {
+    transition: opacity var(--duration) ease-out;
+  }
+  :global(html[data-hover]) .card:is(:hover, :focus-visible) {
+    translate: 0 -4px;
+  }
+  :global(html[data-hover]) .layer button:is(:hover, :focus-visible) {
+    translate: 0 -3px;
+  }
+  :global(html[data-motion]) :is(.layer dl, .preview, .timeline > div, .email small:not(:empty)) {
+    animation: appear var(--duration) ease-out;
+  }
+}
+@keyframes appear {
+  from { opacity: .6; translate: 0 6px; }
+  to { opacity: 1; translate: 0 0; }
+}

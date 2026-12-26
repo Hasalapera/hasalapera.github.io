@@ -58,7 +58,7 @@ export function ThemeToggle({ label }: ThemeToggleProps) {
   }
 
   return (
-    <button className={s.theme} aria-pressed={mode === "dark"} aria-label={label} title={label} onClick={toggle}>
+    <button className={s.theme} aria-pressed={mode === "dark"} aria-label={label} onClick={toggle}>
       <Icon id="theme" />
       <Icon id="sun" />
     </button>

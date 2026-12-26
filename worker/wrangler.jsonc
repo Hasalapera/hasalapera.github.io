@@ -1,0 +1,21 @@
+{
+  "name": "hasala-portfolio-admin",
+  "main": "index.ts",
+  "compatibility_date": "2026-06-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "../admin/out",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "auto-trailing-slash"
+  },
+  "durable_objects": { "bindings": [{ "name": "OWNER", "class_name": "Owner" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Owner"] }],
+  "images": { "binding": "IMAGES" },
+  "vars": {
+    "ADMIN_ORIGIN": "https://hasala-portfolio-admin.hasalapera.workers.dev",
+    "ALLOW_WRITES": "false"
+  }
+}

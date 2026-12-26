@@ -1,11 +1,8 @@
-.hero,
-.story {
+.hero {
   min-height: 100svh;
   position: relative;
   display: grid;
   place-items: center;
-}
-.hero {
   overflow: hidden;
 }
 .hero header {
@@ -18,7 +15,7 @@
   justify-content: space-between;
 }
 .hero strong {
-  font: 600 28px "Space Grotesk Variable";
+  font: 600 28px var(--font-heading);
   letter-spacing: -1.8px;
 }
 .hero strong:after,
@@ -42,64 +39,18 @@
   margin-right: 9px;
   background: var(--accent);
 }
-.rail {
-  position: fixed;
-  z-index: 5;
-  top: 50%;
-  left: 2vw;
-  transform: translateY(-50%);
-  display: flex;
-  flex-direction: column;
-  background: var(--bg);
-  box-shadow: 0 5px 25px #8882;
-  border: 1px solid color-mix(in srgb, var(--border) 26.667%, transparent);
-  border-radius: 22px;
-  padding: 6px;
-  gap: 6px;
-}
-.rail a,
-.rail button {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: 15px;
-  position: relative;
-}
-.rail a:hover,
-.rail button:hover {
-  background: var(--surface);
-}
-.rail a[aria-current] {
-  background: var(--ink);
-  color: var(--bg);
-}
-.rail span {
-  display: none;
-  position: absolute;
-  left: 115%;
-  white-space: nowrap;
-  background: var(--ink);
-  color: var(--bg);
-  font-size: 13px;
-  padding: 4px 10px;
-  border-radius: 7px;
-}
-.rail a:is(:hover, :focus-visible) span {
-  display: block;
-}
 .stage {
   position: relative;
   width: 100%;
-  height: 32vw;
+  height: 40vw;
 }
 .stage h1 {
-  font: 200 7.3vw/1 "Inter Variable";
+  font: 200 7.3vw/1 var(--font-body);
   letter-spacing: -0.095em;
   position: absolute;
   left: 10%;
   right: 4%;
-  top: 35%;
+  top: 38%;
   margin: 0;
 }
 .stage b {
@@ -117,7 +68,7 @@
 }
 .roles {
   position: absolute;
-  top: 64%;
+  top: 61%;
   right: 4%;
   font-size: 1.18vw;
   letter-spacing: -0.025em;
@@ -128,55 +79,64 @@
   text-align: right;
   text-decoration: underline;
 }
+.portrait {
+  position: relative;
+  width: 40vw;
+  aspect-ratio: 1;
+  margin-inline: auto;
+  pointer-events: none;
+  user-select: none;
+  font: 700 16vw/1 var(--font-heading);
+  letter-spacing: -.1em;
+}
+.portrait > div {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.portrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* The outline fits only this opaque studio image. Replacements keep their own alpha. */
+.portrait:has(img[src$="/portraits/hasala-studio.png"]) {
+  mask: url("./studio-outline.svg") center / contain no-repeat;
+}
+.portrait > [aria-hidden] {
+  clip-path: inset(0 50% 0 0);
+}
+.hero[data-monochrome] .portrait > [aria-hidden] img {
+  filter: grayscale(1) contrast(1.12);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :global(html[data-hover]) .portrait > [aria-hidden] {
+    clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0);
+    transition: clip-path min(280ms, var(--duration)) ease-out;
+  }
+  :global(html[data-hover]) .hero:hover .portrait > [aria-hidden] {
+    transition-duration: min(100ms, var(--duration));
+  }
+}
+
+/* Project comparison only. */
 .reveal {
   position: relative;
-  margin: auto;
-  width: 31vw;
-  height: 31vw;
+  margin-inline: auto;
 }
 .disc,
 .sketch {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  font: 700 16vw/1 "Space Grotesk Variable";
-  letter-spacing: -0.13em;
-  padding-right: 0.12em;
-  border-radius: 50%;
   overflow: hidden;
-}
-.disc {
-  background: var(--ink);
-  color: var(--bg);
-}
-.sketch {
-  background:
-    repeating-linear-gradient(125deg, #8883 0 1px, transparent 1px 4px),
-    var(--bg);
-  border: 1px solid var(--ink);
-  color: var(--bg);
-  -webkit-text-stroke: 1.5px var(--ink);
-}
-.reveal:before,
-.reveal:after {
-  content: "";
-  position: absolute;
-  inset: -4%;
-  border: 1px dashed #8888;
-  border-radius: 50%;
-}
-.reveal:after {
-  inset: -8% -3%;
-  transform: rotate(36deg);
-  border: 1px solid #8885;
-  z-index: -1;
 }
 .reveal img {
   position: absolute;
   width: 100%;
   height: 100%;
-  object-fit: cover;
   background: var(--bg);
 }
 .night,
@@ -234,11 +194,8 @@
   outline: 2px dashed var(--accent);
   outline-offset: 4px;
 }
-.reveal small,
-.story em {
-  font: 500 25px "Caveat Variable";
-}
 .reveal small {
+  font: var(--handwriting);
   color: var(--muted-text);
   position: absolute;
   top: 115%;
@@ -252,38 +209,7 @@
   right: 5%;
   font-size: 14px;
 }
-.story {
-  align-content: center;
-  padding: 12vh 12vw;
-  border-top: 1px solid color-mix(in srgb, var(--border) 26.667%, transparent);
-  text-align: center;
-}
-.story h2 {
-  font: 600 clamp(40px, 7vw, 112px) "Space Grotesk Variable";
-  margin: 0 0 30px;
-  letter-spacing: -0.07em;
-}
-.story p {
-  max-width: 50ch;
-  font-size: clamp(18px, 2vw, 30px);
-}
-.story h3 {
-  font-size: 26px;
-  margin: 0.3em;
-}
 @media (max-width: 850px), (max-aspect-ratio: 1/1) {
-  .rail {
-    flex-direction: row;
-    left: 50%;
-    top: auto;
-    bottom: 16px;
-    transform: translateX(-50%);
-  }
-  .rail a:is(:hover, :focus-visible) span {
-    left: 50%;
-    transform: translateX(-50%);
-    bottom: 120%;
-  }
   .hero header {
     left: 5%;
     top: 3vh;
@@ -300,7 +226,7 @@
     align-items: center;
     height: auto;
     gap: 4vh;
-    margin: 15vh 0 16vh;
+    margin: 15vh 0 max(16vh, var(--rail-clearance));
   }
   .stage h1,
   .stage i,
@@ -314,17 +240,15 @@
     display: inline-block;
     font-size: 10vw;
   }
-  .reveal {
-    width: min(62vw, 35svh);
-    height: min(62vw, 35svh);
-  }
-  .disc,
-  .sketch {
+  .portrait {
+    width: min(80vw, 46svh);
     font-size: min(32vw, 18svh);
   }
   .roles {
+    max-width: 92%;
+    white-space: normal;
+    text-align: center;
     font-size: clamp(12px, 3.5vw, 19px);
-    margin-top: 60px;
   }
   .down {
     display: none;
@@ -336,5 +260,57 @@
   }
   .down {
     display: none;
+  }
+}
+
+.geometry {
+  position: absolute;
+  width: 34%;
+  left: 5%;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.26;
+  pointer-events: none;
+}
+.roles a {
+  display: inline-flex;
+  margin: 1rem 0 0 0.8rem;
+  font-weight: 600;
+  align-items: center;
+  min-height: 44px;
+}
+.roles a:first-child {
+  margin-left: 0;
+}
+.roles a[href="#work"] {
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 3rem;
+  padding-inline: 1.5rem;
+  text-decoration: none;
+}
+.reveal[data-screen] {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/10;
+  margin-block: 1rem 5rem;
+}
+.reveal[data-screen] :is(.disc, .sketch) {
+  border-radius: 1rem;
+  padding: 0;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+}
+.reveal[data-screen] img {
+  object-fit: contain;
+}
+.reveal[data-screen] small {
+  top: calc(107% + 1.4rem);
+}
+@media (max-width: 850px), (max-aspect-ratio: 1/1) {
+  .geometry {
+    top: 5%;
+    width: 40%;
+    left: 4%;
   }
 }

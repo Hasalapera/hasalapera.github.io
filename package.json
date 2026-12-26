@@ -8,7 +8,10 @@
     "audit:media": "node scripts/audit-media.mts",
     "prebuild": "npm run audit:media",
     "build": "next build --webpack",
-    "postbuild": "node scripts/export-seo.mts"
+    "postbuild": "node scripts/export-seo.mts",
+    "admin:build": "next build admin --webpack",
+    "admin": "npm run admin:build && node admin/server.mts",
+    "worker:check": "tsc --strict --noEmit --module esnext --moduleResolution bundler --target es2022 --allowImportingTsExtensions --types node worker/*.ts"
   },
   "dependencies": {
     "@fontsource-variable/caveat": "^5.3.1",

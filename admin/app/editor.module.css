@@ -1,0 +1,122 @@
+.shell {
+  --paper:#fff;
+  --ink:#121212;
+  --muted:#595959;
+  --hair:#d7d7d7;
+  --wash:#f5f5f5;
+  min-height:100svh;
+  color:var(--ink);
+  background:var(--paper);
+  display:grid;
+  grid-template-columns:14rem minmax(0,1fr);
+  align-items:start;
+  gap:clamp(1.5rem,3vw,4rem);
+  padding:1.5rem;
+  font:400 .95rem/1.5 "Inter Variable",sans-serif;
+  overflow-wrap:anywhere;
+}
+.shell[data-night=true] {
+  color-scheme:dark;
+  --paper:#101010;
+  --ink:#fafafa;
+  --muted:#c6c6c6;
+  --hair:#444;
+  --wash:#1a1a1a;
+}
+.shell * {box-sizing:border-box;min-width:0}
+.shell :where(h1,h2,h3,aside strong) {
+  font-family:"Space Grotesk Variable",sans-serif;
+  letter-spacing:-.05em;
+  line-height:1.1;
+  margin:0;
+}
+.shell h1 {width:fit-content;font-size:clamp(2rem,4vw,4.5rem);margin-right:auto}
+.shell h1::after,.shell aside strong::after {
+  content:"";display:block;width:80%;height:.24em;
+  border-radius:50%;border-top:.065em solid;transform:rotate(-3deg);margin-top:.08em;
+}
+.shell h2 {font-size:1.45rem;margin-right:auto}
+.shell h3 {font-size:1.2rem;margin-right:auto}
+.shell :is(a,button,input,textarea,select) {font:inherit;color:inherit}
+.shell :is(button,a) {cursor:pointer}
+.shell button {
+  display:inline-flex;align-items:center;justify-content:center;gap:.6rem;
+  border:1px solid var(--hair);border-radius:.7rem;background:none;
+  padding:.55rem .8rem;min-height:42px;font-size:.9rem;font-weight:550;
+}
+.shell button:hover {background:var(--wash)}
+.shell button:disabled {opacity:.48;cursor:default}
+.shell button:is(.primary,[aria-pressed=true]) {background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.shell :focus-visible {outline:2px dashed currentColor;outline-offset:3px}
+.shell aside {
+  background:#101010;color:white;border:1px solid #414141;
+  border-radius:1.25rem;position:sticky;top:1.5rem;padding:1rem;
+  display:grid;gap:1.3rem;max-height:calc(100svh - 3rem);overflow:auto;
+}
+.shell aside strong {padding:.6rem;font-size:2.1rem;max-width:9ch}
+.shell nav {display:grid;gap:.18rem}
+.shell aside button {justify-content:flex-start;border:0;font-size:1rem}
+.shell aside button:hover {background:#303030}
+.shell aside button[aria-current] {background:white;color:#101010}
+.shell main {width:100%;max-width:100rem;margin:0 auto}
+.shell header,.status {display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.bar {padding-top:1.3rem}
+.status {font-size:.84rem;color:var(--muted);justify-content:space-between;padding:1rem 0 1.5rem}
+.warning {padding:1rem;border:1px dashed;border-radius:.7rem;margin-bottom:1rem;white-space:pre-line;max-height:11rem;overflow:auto}
+.grid {display:grid;grid-template-columns:minmax(20rem, .86fr) minmax(0,1.25fr);align-items:start;gap:1.5rem}
+.shell section,.shell fieldset {
+  padding:1.25rem;border:1px solid var(--ink);border-radius:1rem;
+  margin:0 0 1.25rem;
+}
+.shell fieldset {border-color:var(--hair);padding:1rem}
+.shell legend {padding:0 .4rem;font-weight:650}
+.shell section>h2,.preview header {padding-bottom:.9rem;border-bottom:1px solid var(--hair)}
+.shell p {margin:.9rem 0 0}
+.quick button {display:flex;width:100%;border:none;justify-content:start;padding:1rem .2rem;border-radius:0}
+.quick button+button {border-top:1px solid var(--hair)}
+.quick span {margin-left:auto;font-size:1.2rem}
+.side {position:sticky;top:1.5rem}
+.preview header button {padding:.4rem .6rem;font-size:.8rem}
+.preview>div {overflow:hidden;margin-top:1rem;background:var(--wash);border-radius:.5rem}
+.preview iframe {border:none;transform-origin:top left;display:block;min-width:max-content}
+.preview[data-expanded=true] {position:fixed;inset:1rem;z-index:4;background:var(--paper);box-shadow:0 0 0 100vw #000a;overflow:auto;margin:0}
+.side:has([data-expanded=true]) {z-index:5}
+.form {display:grid;gap:1rem}
+.form label,.form header {display:flex;gap:.5rem;font-weight:600;margin-bottom:.9rem}
+.form label {flex-direction:column}
+.form :is(input,textarea,select) {
+  border:1px solid var(--muted);background:var(--paper);padding:.7rem;
+  width:100%;border-radius:.65rem;font-weight:400;min-height:44px;
+}
+.form textarea {resize:vertical}
+.form .check {flex-direction:row;align-items:center;justify-content:space-between}
+.check input[type=checkbox] {
+  appearance:none;border-radius:2rem;width:2.9rem;min-height:0;height:1.65rem;
+  padding:.2rem;cursor:pointer;margin:0;
+}
+.check input::after {display:block;content:"";width:1.1rem;height:1.1rem;background:var(--ink);border-radius:50%}
+.check input:checked {background:var(--ink)}
+.check input:checked::after {background:var(--paper);margin-left:auto}
+.form img {width:100%;height:10rem;object-fit:contain}
+.form small,.form a {display:block;margin-bottom:.7rem}
+.form header strong {margin-right:auto}
+@media(max-width:1150px) {
+  .shell {grid-template-columns:100%;padding:1rem;gap:1rem}
+  .shell aside {position:static;display:flex;align-items:center;max-height:none;padding:.7rem;gap:.5rem}
+  .shell aside strong {font-size:1.1rem;flex:none}
+  .shell nav {display:flex;overflow:auto;scrollbar-width:thin;flex:1;padding:.3rem}
+  .shell aside button {flex:none;white-space:nowrap}
+}
+@media(max-width:780px) {
+  .grid {grid-template-columns:100%}
+  .side {position:static}
+  .shell aside {flex-wrap:wrap}
+  .shell aside strong {max-width:none;margin-right:auto}
+  .shell aside strong::after {display:none}
+  .shell nav {order:3;flex-basis:100%}
+  .bar {padding:0}
+  .bar h1 {width:100%}
+  .shell fieldset,.shell section {padding:.8rem}
+  .shell fieldset fieldset {padding:.5rem}
+  .form :is(input,select,textarea) {font-size:1rem}
+}

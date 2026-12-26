@@ -13,6 +13,20 @@ npm run dev
 
 Open http://localhost:3000. Stop the server with Control + C.
 
+## Open the owner dashboard
+
+Run `npm run admin` from the project root using Node 24. Open http://127.0.0.1:4317/ and copy the one-time code from the private file named in Terminal. On macOS use Finder's Go to Folder command to open that path. Reopen the file for a fresh code after each successful login. Keep the file private. Anyone with access to your local account can read it. Stop the server with Control + C.
+
+The local server binds to IPv4 loopback. Use it only on your own trusted computer. Never forward this port, share the code, serve the repository as a website or publish `admin/out/`. The editor uses a 30-minute session. Signing in again replaces the previous session. If the editor locks, keep the original tab open and sign in from a second tab. Return to the original tab to resume.
+
+Use the sidebar to edit content. Enable a section and add visible records for it to appear in the preview. Switch between desktop and phone, select a theme, and expand the preview to inspect it. Drafts stay in memory. Closing the tab loses unsaved edits. Download draft JSON before reloading after a conflict. The download excludes staged files. Compare changes with the latest local version and reapply them before saving.
+
+Upload a trusted PDF for the CV or a still JPEG, PNG or WebP image up to 8 MB and 25 megapixels. Images are converted to WebP. PDF checks cover the file signature and ending only. Preview the document yourself. Save locally writes approved content to `content/portfolio.json` and referenced uploads to `public/media/`. Removing a reference leaves existing public files on disk. Review unused files and hidden records before any release. Rebuild the public export after saving. GitHub and deployment are disconnected.
+
+## GitHub owner access
+
+The separate Cloudflare editor uses GitHub App authorization. Its configuration is in `worker/wrangler.jsonc`. Start with read-only access. The hosted dashboard reads main, which can differ from your local files and the gh-pages review build. Check the source revision before enabling writes. The local editor continues saving only to disk.
+
 ## Verify a local change
 
 Run these checks from the project root. The last build leaves the root preview in `out/`.
@@ -30,11 +44,15 @@ npm run build
 ## What works
 
 - Use the side or bottom menu to visit Home, About me and My Journey.
-- Drag the divider or use the arrow keys. HP is a temporary mark.
+- Move the mouse across Home to reveal color on the left or grayscale on the right. Touch and reduced motion keep the portrait evenly split. Project comparisons still support dragging and arrow keys. HP is the fallback if the portrait cannot load.
 - The site uses the device theme until you choose a theme. It remembers the choice on this browser.
 - Edit content/portfolio.json. Keep schemaVersion at 1 and preserve existing IDs. Use only approved public files under public/media.
-- Omit portrait until matching images are available. Set portrait.photo, portrait.sketch.light and optionally portrait.sketch.dark to image objects with relative src, alt, width and height. Use the same crop.
+- Omit portrait until matching images are available. Set portrait.photo, portrait.sketch.light and optionally portrait.sketch.dark to image objects with relative src, alt, width and height. Use the same crop. If the photo and light sketch share a source and no dark variant exists, the left layer uses a monochrome filter.
 - Omit email and cv when unavailable. Set cv to a relative PDF path under public/media.
+
+## Motion
+
+Use `animations` in `content/portfolio.json` to set `durationMs` and switch `heroTransition`, `scrollReveal` and `hoverEffects` independently. Set `enabled` to false or duration to zero to skip all animated effects. Device reduced motion takes priority. The project slider, keyboard focus and project image previews still work.
 
 ## Publishing later
 
@@ -42,6 +60,6 @@ Local previews default to `noindex, nofollow`. Leave `SITE_ORIGIN` unset until t
 
 Hidden content and unlinked public files may still be accessible. Keep private drafts, backups, keys and tokens outside public assets and version control.
 
-## Still to build
+## Public sections and next steps
 
-The admin editor, Worker login, publishing API, full section layouts, projects, skills and certificates are planned. The project list is empty by design. No database or account is needed for this local preview.
+The homepage shows enabled sections with visible content. Each visible project gets a static page at `/projects/<slug>/`. Rebuild after changing content. Worker login and the GitHub publishing API are planned. The project list is empty by design. No database or account is needed for this local preview.

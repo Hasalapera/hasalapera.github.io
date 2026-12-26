@@ -189,3 +189,12 @@ test("missing, hidden and disabled projects cannot supply public metadata", () =
   assert.equal(projectMetadata(disabled, root, project.slug), undefined);
   assert.equal(projectMetadata(fixture(), root, project.slug), undefined);
 });
+
+test("the mounted sitemap lists confirmed project routes once in portfolio order", () => {
+  const files = discoveryFiles(mounted, ["second", "first", "second"]);
+  assert.deepEqual(files?.sitemap.match(/<loc>.*?<\/loc>/g), [
+    "<loc>https://example.com/hasala-portfolio/</loc>",
+    "<loc>https://example.com/hasala-portfolio/projects/second/</loc>",
+    "<loc>https://example.com/hasala-portfolio/projects/first/</loc>",
+  ]);
+});

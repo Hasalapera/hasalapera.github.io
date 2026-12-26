@@ -7,17 +7,18 @@ interface ComparisonSliderProps {
   readonly photo: ReactNode;
   readonly sketch: ReactNode;
   readonly label: string;
+  readonly rectangular?: boolean;
   readonly hint: string;
 }
 
-export function ComparisonSlider({ photo, sketch, label, hint }: ComparisonSliderProps) {
+export function ComparisonSlider({ photo, sketch, label, hint, rectangular }: ComparisonSliderProps) {
   const [split, setSplit] = useState(50);
 
   return (
-    <div className={s.reveal}>
+    <div className={s.reveal} data-screen={rectangular}>
       <div className={s.disc}>{photo}</div>
       <div
-        aria-hidden
+        aria-hidden={rectangular ? undefined : true}
         className={s.sketch}
         style={{ clipPath: "inset(0 " + (100 - split) + "% 0 0)" }}
       >

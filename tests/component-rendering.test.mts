@@ -23,9 +23,11 @@ before(() => {
   execFileSync(process.execPath, [
     require.resolve("typescript/bin/tsc"), "--outDir", compiled, "--module", "commonjs",
     "--target", "es2022", "--jsx", "react-jsx", "--strict", "--skipLibCheck",
-    "--rewriteRelativeImportExtensions", "--types", "next", "--esModuleInterop", "--resolveJsonModule", "app/page.tsx",
+    "--rewriteRelativeImportExtensions", "--types", "next", "--esModuleInterop", "--resolveJsonModule", "app/HomePage.tsx",
   ], { cwd: root, stdio: "inherit" });
-  writeFileSync(join(compiled, "app/page.module.css"), "");
+  for (const file of ["app/page", "components/sections/Portfolio", "components/layout/SectionFrame", "components/layout/StudioRail"]) {
+    writeFileSync(join(compiled, file + ".module.css"), "");
+  }
 });
 
 function render(journey: readonly JourneyEntry[], overrides: Partial<PortfolioContent> = {}) {
@@ -35,14 +37,14 @@ function render(journey: readonly JourneyEntry[], overrides: Partial<PortfolioCo
   const result = validatePortfolioContent(JSON.parse(readFileSync(file, "utf8")));
   if (!result.success) assert.fail(JSON.stringify(result.errors));
   const fixture: PortfolioContent = {
-    ...result.data, journey, portrait: undefined, cv: undefined, email: undefined,
+    ...result.data, journey, portrait: undefined, cv: undefined, email: undefined, socialLinks: [],
     sections: (["home", "about", "journey", "contact"] as const).map(id => ({
       id, title: id, navigationLabel: id, visible: true, showInNavigation: true,
     })),
     ...overrides,
   };
   writeFileSync(file, JSON.stringify(fixture));
-  const Page: ComponentType = require(join(dir, "app/page.js")).default;
+  const Page: ComponentType = require(join(dir, "app/HomePage.js")).default;
   return renderToStaticMarkup(createElement(Page));
 }
 
@@ -66,7 +68,7 @@ test("absent actions and empty sections leave no dangling links", () => {
   assert.match(html, /href="#home"/);
   assert.match(html, /id="home"/);
   assert.doesNotMatch(html, /(?:href="#|id=")(about|journey|contact)"|mailto:|<img |href="[^"]+\.pdf"/);
-  assert.match(html, /<input\b(?=[^>]*type="range")(?=[^>]*value="50")/);
+  assert.doesNotMatch(html, /type="range"|Drag to explore|↔/);
 });
 
 test("disabled sections with content stay out of the page and rail", () => {
@@ -107,7 +109,7 @@ function checkDestinations(html: string, order: SectionId[], menu = order) {
   assert.deepEqual(links, menu);
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(new Set(links).size, links.length);
-  for (const [, id] of html.matchAll(/href="#([^"]*)"/g)) {
+  for (const [, id] of html.matchAll(/<a\b[^>]*href="#([^"]*)"/g)) {
     assert.equal(ids.filter(target => target === id).length, 1);
   }
 }
@@ -118,7 +120,7 @@ test("the registry promotes Home, keeps owner order and uses configured labels a
   const html = render([entry], { sections, about: "Text", email: "test@example.org" });
   checkDestinations(html, ["home", "journey", "about", "contact"]);
   assert.match(html, /href="#about"[^>]*aria-label="About Hasala"/);
-  assert.match(html, /<h2>Title about<\/h2>/);
+  assert.match(html, /<h2 id="about-title">Title about<\/h2>/);
   assert.match(html, /href="#about">About Hasala/);
 });
 
@@ -145,12 +147,12 @@ test("hidden and empty sections remove dependent links including the Hero shortc
 test("an empty menu keeps the theme button without an empty navigation landmark", () => {
   const sections = configured("journey", "home").map(s => ({ ...s, showInNavigation: false }));
   for (const html of [render([entry], { sections }), render([], { sections: [] })]) {
-    assert.doesNotMatch(html, /<nav\b|href="#/);
+    assert.doesNotMatch(html, /<nav\b|<a\b[^>]*href="#/);
     assert.match(html, /<button [^>]*aria-pressed=/);
   }
 });
 
-test("missing renderers and social-only Contact cannot produce destinations", () => {
+test("all populated sections including social-only Contact have working destinations", () => {
   const html = render([entry], {
     sections: configured("work", "skills", "journey", "certifications", "contact"),
     projects: [{ id: "p", slug: "test", title: "T", summary: "S", description: "D", role: "R",
@@ -159,7 +161,10 @@ test("missing renderers and social-only Contact cannot produce destinations", ()
     certifications: [{ id: "c", title: "C", issuer: "I", visible: true }],
     socialLinks: [{ id: "l", label: "Test", platform: "Test", url: "https://example.org", visible: true }],
   });
-  checkDestinations(html, ["journey"]);
+  checkDestinations(html, ["work", "skills", "journey", "certifications", "contact"]);
+  assert.match(html, /href="[^"]*\/projects\/test\/"/);
+  assert.match(html, /href="https:\/\/example.org"/);
+  assert.doesNotMatch(html, /mailto:/);
 });
 
 test("portrait dimensions, loading, descriptions and paired sketch layers survive static rendering", () => {
@@ -168,6 +173,7 @@ test("portrait dimensions, loading, descriptions and paired sketch layers surviv
   const dark = { ...photo, src: "night.png", alt: "" };
   for (const sketch of [{ light }, { light, dark }]) {
     const html = render([], { portrait: { photo, sketch } });
+    assert.doesNotMatch(html, /type="range"|Drag to explore|↔/);
     const images = html.match(/<img [^>]+>/g) ?? [];
     assert.equal(images.length, sketch.dark ? 3 : 2);
     assert.match(images[0], /loading="eager"/);
@@ -177,4 +183,18 @@ test("portrait dimensions, loading, descriptions and paired sketch layers surviv
     assert.equal(images.some(tag => tag.includes("night.png")), !!sketch.dark);
     assert.ok(images.slice(1).every(tag => tag.includes(sketch.dark ? 'loading="lazy"' : 'loading="eager"')));
   }
+});
+
+test("each story section is named by its own visible heading after reordering", () => {
+  const sections = configured("contact", "journey", "about");
+  sections[2].title = "About & interests";
+  const html = render([entry], { sections, email: "test@example.org", about: "Biography" });
+  checkDestinations(html, ["contact", "journey", "about"]);
+  const headings = [...html.matchAll(/<section id="([a-z]+)"[^>]*aria-labelledby="([^"]+)"[^>]*><div[^>]*><h2 id="([^"]+)">([^<]+)<\/h2>/g)];
+  assert.deepEqual(headings.map(match => match.slice(1)), [
+    ["contact", "contact-title", "contact-title", "Title contact"],
+    ["journey", "journey-title", "journey-title", "Title journey"],
+    ["about", "about-title", "about-title", "About &amp; interests"],
+  ]);
+  assert.doesNotMatch(html, /<p><\/p>/);
 });

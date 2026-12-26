@@ -1,6 +1,9 @@
 import type { SVGProps } from "react";
 
 const icons = {
+  work: "M2 5h8l2 3h10v12H2ZM2 10h20",
+  skills: "M2 7l10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5",
+  certifications: "M5 9a7 7 0 1 0 14 0A7 7 0 1 0 5 9M7 14l-2 8 7-3 7 3-2-8M9 9l2 2 4-4",
   home: "M3 10L12 3L21 10V21H15V14H9V21H3Z",
   about: "M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M4 21a8 7 0 0 1 16 0",
   journey:

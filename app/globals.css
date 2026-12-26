@@ -1,16 +1,31 @@
 * {
   box-sizing: border-box;
 }
+:root {
+  --font-body: "Inter Variable", sans-serif;
+  --font-heading: "Space Grotesk Variable", sans-serif;
+  --handwriting: 500 clamp(1.5rem, 2vw, 1.875rem)/1.25 "Caveat Variable", cursive;
+  --page-gutter: max(6vw, 6rem);
+  --section-space: clamp(3rem, 10svh, 8rem);
+  --content-gap: clamp(1.25rem, 2vw, 2rem);
+  --control-size: 44px;
+  --rail-clearance: 0px;
+  --rule: color-mix(in srgb, var(--border) 26.667%, transparent);
+}
+@media (max-width: 850px), (max-aspect-ratio: 1/1), (max-height: 450px) {
+  :root {
+    --page-gutter: max(1.5rem, 6vw);
+    --rail-clearance: calc(var(--control-size) + 2.5rem + env(safe-area-inset-bottom));
+  }
+}
 html {
-  scroll-behavior: smooth;
+  scroll-padding-block-end: var(--rail-clearance);
 }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font:
-    400 16px/1.6 "Inter Variable",
-    sans-serif;
+  font: 400 1rem/1.6 var(--font-body);
 }
 button,
 a {
@@ -27,8 +42,20 @@ button {
   outline: 2px dashed var(--accent);
   outline-offset: 4px;
 }
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion] {
+    scroll-behavior: smooth;
+  }
+  html[data-hover] :is(a, button) {
+    transition: translate var(--duration) ease-out;
+  }
+  html[data-hover] :is(button, a):active {
+    translate: 0 1px;
+  }
+  html[data-hover] :is(button, a) > svg {
+    transition: scale var(--duration) ease-out;
+  }
+  html[data-hover] :is(button, a):is(:hover, :focus-visible) > svg {
+    scale: 1.1;
   }
 }

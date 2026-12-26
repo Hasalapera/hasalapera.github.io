@@ -5,7 +5,7 @@ import { sectionHref, type NavigationItem } from "../../lib/content/navigation";
 import type { RenderedSectionId } from "../sections/SectionRenderer";
 import { ThemeToggle } from "../interactive/ThemeToggle";
 import { Icon } from "../shared/Icons";
-import s from "../../app/page.module.css";
+import s from "./StudioRail.module.css";
 
 interface StudioRailProps {
   readonly items: readonly NavigationItem<RenderedSectionId>[];
@@ -24,11 +24,9 @@ export function StudioRail({ items, sectionIds, themeLabel }: StudioRailProps) {
           key={id}
           href={sectionHref(id)}
           aria-label={navigationLabel}
-          title={navigationLabel}
           aria-current={active === id ? "location" : undefined}
         >
           <Icon id={id} />
-          <span>{navigationLabel}</span>
         </a>
       ))}
       <ThemeToggle label={themeLabel} />
