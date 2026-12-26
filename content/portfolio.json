@@ -44,7 +44,7 @@
       "id": "skills",
       "title": "Skills",
       "navigationLabel": "Skills",
-      "visible": false,
+      "visible": true,
       "showInNavigation": true
     },
     {
@@ -69,7 +69,28 @@
       "showInNavigation": true
     }
   ],
-  "skills": [],
+  "skills": [
+    {
+      "id": "3b0067c3-4249-4fd3-8d59-44b4dfb94b15",
+      "visible": true,
+      "title": "Frontend",
+      "skills": [],
+      "illustration": {
+        "light": {
+          "src": "1e07220e-6cf0-4a1d-b480-0637e6d46f34.webp",
+          "width": 554,
+          "height": 554,
+          "alt": "React"
+        },
+        "dark": {
+          "src": "6a8558f7-d0e2-40ce-834a-66f9b8f7f3ce.webp",
+          "width": 400,
+          "height": 400,
+          "alt": "React"
+        }
+      }
+    }
+  ],
   "projects": [],
   "journey": [
     {
