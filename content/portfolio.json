@@ -1,42 +1,151 @@
 {
+  "schemaVersion": 1,
   "name": "Hasala Perera",
   "initials": "HP",
-  "headline": ["Logic", "Creativity"],
-  "roles": ["Software Engineering", "Full Stack", "DevOps"],
+  "headline": [
+    "Logic",
+    "Creativity"
+  ],
+  "roles": [
+    "Software Engineering",
+    "Full Stack",
+    "DevOps"
+  ],
   "status": "Open to internships",
-  "portrait": {
-    "photo": "",
-    "sketch": "",
-    "darkSketch": "",
-    "alt": "Hasala Perera"
-  },
   "about": "I study ICT at the University of Ruhuna. I’m learning full-stack development and exploring how to deploy and run the software I build.",
-  "interests": ["Cricket", "Gaming", "Travel"],
-  "journey": [
+  "interests": [
+    "Cricket",
+    "Gaming",
+    "Travel"
+  ],
+  "sections": [
     {
-      "type": "Education",
-      "title": "ICT undergraduate",
-      "place": "Faculty of Technology, University of Ruhuna",
-      "dates": "",
-      "description": ""
+      "id": "home",
+      "title": "Home",
+      "navigationLabel": "Home",
+      "visible": true,
+      "showInNavigation": true
+    },
+    {
+      "id": "work",
+      "title": "Work",
+      "navigationLabel": "Work",
+      "visible": false,
+      "showInNavigation": true
+    },
+    {
+      "id": "about",
+      "title": "About me",
+      "navigationLabel": "About me",
+      "visible": true,
+      "showInNavigation": true
+    },
+    {
+      "id": "skills",
+      "title": "Skills",
+      "navigationLabel": "Skills",
+      "visible": false,
+      "showInNavigation": true
+    },
+    {
+      "id": "journey",
+      "title": "My Journey",
+      "navigationLabel": "My Journey",
+      "visible": true,
+      "showInNavigation": true
+    },
+    {
+      "id": "certifications",
+      "title": "Certifications",
+      "navigationLabel": "Certifications",
+      "visible": false,
+      "showInNavigation": true
+    },
+    {
+      "id": "contact",
+      "title": "Contact",
+      "navigationLabel": "Contact",
+      "visible": false,
+      "showInNavigation": true
     }
   ],
+  "skills": [],
   "projects": [],
-  "cv": "",
-  "email": "",
+  "journey": [
+    {
+      "id": "education-01",
+      "type": "education",
+      "visible": true,
+      "title": "ICT undergraduate",
+      "place": "Faculty of Technology, University of Ruhuna",
+      "current": true
+    }
+  ],
+  "certifications": [],
+  "socialLinks": [],
   "labels": {
-    "home": "Home",
-    "about": "About me",
-    "journey": "My Journey",
     "work": "View work",
     "cv": "View CV",
-    "contact": "Contact",
     "theme": "Switch theme",
     "slider": "Compare sketch and photo",
-    "hint": "Drag to explore"
+    "hint": "Drag to explore",
+    "skillExample": "Example",
+    "allProjects": "All projects",
+    "projectOverview": "Project overview",
+    "role": "Role",
+    "technologies": "Technologies",
+    "problem": "Problem",
+    "solution": "Solution",
+    "sketch": "Sketch",
+    "final": "Final",
+    "projectSlider": "Compare sketch and screenshot",
+    "repository": "Repository",
+    "liveDemo": "Live demo",
+    "previous": "Previous",
+    "next": "Next",
+    "all": "All",
+    "education": "Education",
+    "experience": "Experience",
+    "present": "Present",
+    "viewCertificate": "View certificate",
+    "verifyCertificate": "Verify certificate",
+    "email": "Email",
+    "copyEmail": "Copy email",
+    "copied": "Copied",
+    "copyFailed": "Copy failed",
+    "backToTop": "Back to top"
   },
+  "illustrations": {},
   "theme": {
-    "light": ["#FFFFFF", "#090909", "#222222"],
-    "dark": ["#111111", "#F3F8F7", "#F5F5F5"]
+    "defaultMode": "system",
+    "light": {
+      "background": "#FFFFFF",
+      "text": "#090909",
+      "accent": "#222222",
+      "border": "#767676",
+      "mutedText": "#505050",
+      "surface": "#F5F5F5"
+    },
+    "dark": {
+      "background": "#111111",
+      "text": "#F3F8F7",
+      "accent": "#F5F5F5",
+      "border": "#888888",
+      "mutedText": "#BDBDBD",
+      "surface": "#1C1C1C"
+    }
+  },
+  "animations": {
+    "enabled": true,
+    "durationMs": 400,
+    "hoverEffects": true,
+    "scrollReveal": true,
+    "heroTransition": true
+  },
+  "seo": {},
+  "footer": {
+    "visible": false,
+    "showName": false,
+    "showBackToTop": false
   }
 }

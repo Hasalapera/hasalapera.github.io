@@ -1,27 +1,37 @@
 import "@fontsource-variable/inter";
 import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/caveat";
-import data from "../content/portfolio.json";
+import { portfolio as data } from "../lib/content/load";
+import { darkQuery, storageKey, themeCss } from "../lib/theme/theme";
 import "./globals.css";
 
-export const metadata = {
-  title: data.name + " | " + data.headline.join(" × "),
-  description: data.about,
-};
-const init = `try{const t=localStorage.getItem("hp-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch{}`;
+// Only fixed application constants enter the script. The validated default
+// comes from the html attribute, and CSS handles system mode without JS.
+const init = `(()=>{
+  const root=document.documentElement;
+  let mode=root.dataset.themeDefault;
+  try {
+    const saved=localStorage.getItem("${storageKey}");
+    if(saved==="light"||saved==="dark")mode=saved;
+  } catch {}
+  if(mode==="system"){
+    mode="light";
+    try { if(matchMedia("${darkQuery}").matches)mode="dark" } catch {}
+  }
+  root.dataset.theme=mode;
+})()`;
+
 export default function Layout({ children }: { children: React.ReactNode }) {
-  const colors = Object.entries(data.theme)
-    .flatMap(([mode, values]) =>
-      values.map((color, i) => {
-        if (!/^#[0-9a-f]{6}$/i.test(color)) throw Error("Invalid color");
-        return "--" + mode + i + ":" + color;
-      }),
-    )
-    .join(";");
+  const { defaultMode } = data.theme;
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      data-theme-default={defaultMode}
+      data-theme={defaultMode === "system" ? undefined : defaultMode}
+      suppressHydrationWarning
+    >
       <head>
-        <style>{":root{" + colors + "}"}</style>
+        <style>{themeCss(data.theme)}</style>
         <script dangerouslySetInnerHTML={{ __html: init }} />
       </head>
       <body>{children}</body>

@@ -1,0 +1,180 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { join, resolve } from "node:path";
+import { after, before, test } from "node:test";
+import { createElement, type ComponentType } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import type { JourneyEntry, PortfolioContent, SectionId } from "../lib/content/types.ts";
+import { validatePortfolioContent } from "../lib/content/validate.ts";
+
+const root = resolve(import.meta.dirname, "..");
+const require = createRequire(import.meta.url);
+const cache = join(root, ".cache");
+mkdirSync(cache, { recursive: true });
+const scratch = mkdtempSync(join(cache, "render-"));
+const compiled = join(scratch, "compiled");
+after(() => rmSync(scratch, { recursive: true, force: true }));
+
+// Node runs TypeScript tests directly but needs JSX compiled. Only the browser
+// checks exercise CSS. Keep each fixture and its module cache isolated.
+before(() => {
+  execFileSync(process.execPath, [
+    require.resolve("typescript/bin/tsc"), "--outDir", compiled, "--module", "commonjs",
+    "--target", "es2022", "--jsx", "react-jsx", "--strict", "--skipLibCheck",
+    "--rewriteRelativeImportExtensions", "--types", "next", "--esModuleInterop", "--resolveJsonModule", "app/page.tsx",
+  ], { cwd: root, stdio: "inherit" });
+  writeFileSync(join(compiled, "app/page.module.css"), "");
+});
+
+function render(journey: readonly JourneyEntry[], overrides: Partial<PortfolioContent> = {}) {
+  const dir = mkdtempSync(join(scratch, "case-"));
+  cpSync(compiled, dir, { recursive: true });
+  const file = join(dir, "content/portfolio.json");
+  const result = validatePortfolioContent(JSON.parse(readFileSync(file, "utf8")));
+  if (!result.success) assert.fail(JSON.stringify(result.errors));
+  const fixture: PortfolioContent = {
+    ...result.data, journey, portrait: undefined, cv: undefined, email: undefined,
+    sections: (["home", "about", "journey", "contact"] as const).map(id => ({
+      id, title: id, navigationLabel: id, visible: true, showInNavigation: true,
+    })),
+    ...overrides,
+  };
+  writeFileSync(file, JSON.stringify(fixture));
+  const Page: ComponentType = require(join(dir, "app/page.js")).default;
+  return renderToStaticMarkup(createElement(Page));
+}
+
+const entry: JourneyEntry = {
+  id: "entry-b", type: "education", title: "Item B", place: "Test", current: true, visible: true,
+};
+
+test("the server renders visible Journey entries in owner order", () => {
+  const html = render([
+    entry,
+    { ...entry, id: "hidden", visible: false, title: "Hidden item" },
+    { ...entry, id: "entry-a", title: "Item A", type: "experience" },
+  ]);
+  assert.match(html, /href="#journey"/);
+  assert.match(html, /id="journey".*<h3>Item B<\/h3>.*<h3>Item A<\/h3>/s);
+  assert.ok(!html.includes("Hidden item"));
+});
+
+test("absent actions and empty sections leave no dangling links", () => {
+  const html = render([{ ...entry, visible: false }], { about: undefined, interests: [] });
+  assert.match(html, /href="#home"/);
+  assert.match(html, /id="home"/);
+  assert.doesNotMatch(html, /(?:href="#|id=")(about|journey|contact)"|mailto:|<img |href="[^"]+\.pdf"/);
+  assert.match(html, /<input\b(?=[^>]*type="range")(?=[^>]*value="50")/);
+});
+
+test("disabled sections with content stay out of the page and rail", () => {
+  const sections = (["about", "journey", "contact"] as const).map(id => ({
+    id, title: id, navigationLabel: id, visible: false, showInNavigation: true,
+  }));
+  const html = render([entry], { sections, about: "Hidden biography", email: "test@example.org" });
+  assert.doesNotMatch(html, /Hidden biography|Item B|test@example\.org|href="#(about|journey|contact)"/);
+});
+
+test("optional media and Contact use the configured path and accessible labels", () => {
+  const image = { src: "test.webp", width: 20, height: 30, alt: "Test image" };
+  const html = render([], {
+    email: "test@example.org", cv: "test.pdf",
+    portrait: { photo: image, sketch: { light: { ...image, src: "test-sketch.webp", alt: "" } } },
+  });
+  const media = (process.env.NEXT_PUBLIC_BASE_PATH || "") + "/media/";
+  assert.ok(html.includes('href="' + media + 'test.pdf"'));
+  assert.ok(html.includes('src="' + media + 'test.webp"'));
+  assert.ok(html.includes('src="' + media + 'test-sketch.webp"'));
+  assert.match(html, /<img [^>]*alt="Test image"/);
+  assert.match(html, /<img [^>]*alt=""/);
+  assert.match(html, /href="#contact"/);
+  assert.match(html, /id="contact".*href="mailto:test@example\.org"/s);
+});
+
+function configured(...ids: SectionId[]) {
+  return ids.map(id => ({
+    id, title: "Title " + id, navigationLabel: "Link " + id, visible: true, showInNavigation: true,
+  }));
+}
+
+function checkDestinations(html: string, order: SectionId[], menu = order) {
+  const ids = Array.from(html.matchAll(/<section\b[^>]* id="([^"]+)"/g), m => m[1]);
+  const rail = html.match(/<nav\b.*?<\/nav>/s)?.[0] ?? "";
+  const links = Array.from(rail.matchAll(/href="#([^"]*)"/g), m => m[1]);
+  assert.deepEqual(ids, order);
+  assert.deepEqual(links, menu);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(new Set(links).size, links.length);
+  for (const [, id] of html.matchAll(/href="#([^"]*)"/g)) {
+    assert.equal(ids.filter(target => target === id).length, 1);
+  }
+}
+
+test("the registry promotes Home, keeps owner order and uses configured labels and stable anchors", () => {
+  const sections = configured("journey", "about", "home", "contact");
+  sections[1].navigationLabel = "About Hasala";
+  const html = render([entry], { sections, about: "Text", email: "test@example.org" });
+  checkDestinations(html, ["home", "journey", "about", "contact"]);
+  assert.match(html, /href="#about"[^>]*aria-label="About Hasala"/);
+  assert.match(html, /<h2>Title about<\/h2>/);
+  assert.match(html, /href="#about">About Hasala/);
+});
+
+test("unlisted destinations still render, including interests without a biography", () => {
+  const sections = configured("journey", "about", "contact");
+  sections[0].showInNavigation = false;
+  sections[2].showInNavigation = false;
+  const html = render([entry], {
+    sections, about: undefined, interests: ["Interest"], email: "test@example.org",
+  });
+  checkDestinations(html, ["journey", "about", "contact"], ["about"]);
+  assert.match(html, /<em>Interest<\/em>/);
+  assert.doesNotMatch(html, /href="#home"/);
+});
+
+test("hidden and empty sections remove dependent links including the Hero shortcut", () => {
+  const sections = configured("home", "about", "journey");
+  sections[1].visible = false;
+  checkDestinations(render([], { sections, about: "Hidden" }), ["home"]);
+  sections[0].visible = false;
+  checkDestinations(render([entry], { sections }), ["journey"]);
+});
+
+test("an empty menu keeps the theme button without an empty navigation landmark", () => {
+  const sections = configured("journey", "home").map(s => ({ ...s, showInNavigation: false }));
+  for (const html of [render([entry], { sections }), render([], { sections: [] })]) {
+    assert.doesNotMatch(html, /<nav\b|href="#/);
+    assert.match(html, /<button [^>]*aria-pressed=/);
+  }
+});
+
+test("missing renderers and social-only Contact cannot produce destinations", () => {
+  const html = render([entry], {
+    sections: configured("work", "skills", "journey", "certifications", "contact"),
+    projects: [{ id: "p", slug: "test", title: "T", summary: "S", description: "D", role: "R",
+      technologies: [], problem: "P", solution: "S", visible: true, featured: false, gallery: [] }],
+    skills: [{ id: "g", title: "G", visible: true, skills: [{ id: "s", name: "S", example: "E", visible: true }] }],
+    certifications: [{ id: "c", title: "C", issuer: "I", visible: true }],
+    socialLinks: [{ id: "l", label: "Test", platform: "Test", url: "https://example.org", visible: true }],
+  });
+  checkDestinations(html, ["journey"]);
+});
+
+test("portrait dimensions, loading, descriptions and paired sketch layers survive static rendering", () => {
+  const photo = { src: "portraits/photo.jpg", alt: "Fixture photo", width: 24, height: 36 };
+  const light = { ...photo, src: "day.png", alt: "" };
+  const dark = { ...photo, src: "night.png", alt: "" };
+  for (const sketch of [{ light }, { light, dark }]) {
+    const html = render([], { portrait: { photo, sketch } });
+    const images = html.match(/<img [^>]+>/g) ?? [];
+    assert.equal(images.length, sketch.dark ? 3 : 2);
+    assert.match(images[0], /loading="eager"/);
+    assert.match(images[0], /alt="Fixture photo"/);
+    for (const image of images) assert.match(image, /width="24" height="36"/);
+    assert.match(html, /aria-hidden="true"[^>]*><img [^>]*day\.png/);
+    assert.equal(images.some(tag => tag.includes("night.png")), !!sketch.dark);
+    assert.ok(images.slice(1).every(tag => tag.includes(sketch.dark ? 'loading="lazy"' : 'loading="eager"')));
+  }
+});

@@ -40,7 +40,7 @@
   width: 7px;
   height: 7px;
   margin-right: 9px;
-  background: currentColor;
+  background: var(--accent);
 }
 .rail {
   position: fixed;
@@ -52,7 +52,7 @@
   flex-direction: column;
   background: var(--bg);
   box-shadow: 0 5px 25px #8882;
-  border: 1px solid #8884;
+  border: 1px solid color-mix(in srgb, var(--border) 26.667%, transparent);
   border-radius: 22px;
   padding: 6px;
   gap: 6px;
@@ -68,7 +68,7 @@
 }
 .rail a:hover,
 .rail button:hover {
-  background: #8882;
+  background: var(--surface);
 }
 .rail a[aria-current] {
   background: var(--ink);
@@ -179,15 +179,26 @@
   object-fit: cover;
   background: var(--bg);
 }
-.night {
+.night,
+.theme svg:last-child {
   display: none;
 }
-:global([data-theme="dark"]) .night {
+:global([data-theme="dark"]) .night,
+:global([data-theme="dark"]) .theme svg:last-child {
   display: block;
 }
+:global([data-theme="dark"]) .day,
+:global([data-theme="dark"]) .theme svg:first-child {
+  display: none;
+}
 @media (prefers-color-scheme: dark) {
-  :global(html:not([data-theme])) .night {
+  :global(html:not([data-theme])) .night,
+  :global(html:not([data-theme])) .theme svg:last-child {
     display: block;
+  }
+  :global(html:not([data-theme])) .day,
+  :global(html:not([data-theme])) .theme svg:first-child {
+    display: none;
   }
 }
 .line {
@@ -195,7 +206,7 @@
   position: absolute;
   top: -7%;
   width: 1px;
-  background: #888;
+  background: var(--border);
 }
 .line span {
   position: absolute;
@@ -220,7 +231,7 @@
   margin: 0;
 }
 .reveal:focus-within .line span {
-  outline: 2px dashed;
+  outline: 2px dashed var(--accent);
   outline-offset: 4px;
 }
 .reveal small,
@@ -228,6 +239,7 @@
   font: 500 25px "Caveat Variable";
 }
 .reveal small {
+  color: var(--muted-text);
   position: absolute;
   top: 115%;
   width: 100%;
@@ -243,7 +255,7 @@
 .story {
   align-content: center;
   padding: 12vh 12vw;
-  border-top: 1px solid #8884;
+  border-top: 1px solid color-mix(in srgb, var(--border) 26.667%, transparent);
   text-align: center;
 }
 .story h2 {

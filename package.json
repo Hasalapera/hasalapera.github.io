@@ -5,7 +5,10 @@
   "scripts": {
     "test": "tsc --noEmit",
     "dev": "next dev --webpack",
-    "build": "next build --webpack"
+    "audit:media": "node scripts/audit-media.mts",
+    "prebuild": "npm run audit:media",
+    "build": "next build --webpack",
+    "postbuild": "node scripts/export-seo.mts"
   },
   "dependencies": {
     "@fontsource-variable/caveat": "^5.3.1",
