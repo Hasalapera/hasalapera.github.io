@@ -74,19 +74,26 @@
       "id": "3b0067c3-4249-4fd3-8d59-44b4dfb94b15",
       "visible": true,
       "title": "Frontend",
-      "skills": [],
+      "skills": [
+        {
+          "id": "68c9dee4-6046-4710-a3bd-e98160e215f4",
+          "visible": true,
+          "name": "React",
+          "example": "not yet"
+        }
+      ],
       "illustration": {
         "light": {
-          "src": "1e07220e-6cf0-4a1d-b480-0637e6d46f34.webp",
-          "width": 554,
-          "height": 554,
-          "alt": "React"
+          "src": "a358316c-e7c1-407d-a526-efc1c7011c6d.webp",
+          "width": 1152,
+          "height": 864,
+          "alt": "Nothing yet"
         },
         "dark": {
-          "src": "6a8558f7-d0e2-40ce-834a-66f9b8f7f3ce.webp",
-          "width": 400,
-          "height": 400,
-          "alt": "React"
+          "src": "f66e47c3-4134-4ff4-a2e7-7ab69311516d.webp",
+          "width": 1152,
+          "height": 864,
+          "alt": "Nothing yet"
         }
       }
     }
