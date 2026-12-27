@@ -58,7 +58,7 @@
       "id": "certifications",
       "title": "Certifications",
       "navigationLabel": "Certifications",
-      "visible": false,
+      "visible": true,
       "showInNavigation": true
     },
     {
@@ -136,7 +136,24 @@
       "current": true
     }
   ],
-  "certifications": [],
+  "certifications": [
+    {
+      "id": "6e098abc-1347-4b90-a636-e493a3a3be2b",
+      "visible": true,
+      "title": "Building AI Agents with Microsoft Foundry",
+      "issuer": "Microsoft Learn Student Ambassadors - Sri Lanka",
+      "issueDate": "2026-01-13",
+      "expiryDate": "2031-01-13",
+      "credentialId": "CY9T5ZBKXJ2Y",
+      "verificationUrl": "https://www.linkedin.com/in/hasala-perera/overlay/Certifications/1225753535/treasury/?profileId=ACoAAEXhTb4BlVxZVbBi3V6_fCvItsNwz8GhhWE",
+      "preview": {
+        "src": "5a102a66-9497-43c8-a082-e4f5f6955e2f.webp",
+        "width": 1287,
+        "height": 994,
+        "alt": "Excited to share that I have completed the Building AI Agents with Microsoft Foundry workshop hosted by Microsoft Learn Student Ambassadors!"
+      }
+    }
+  ],
   "socialLinks": [
     {
       "id": "5b91224d-c8cd-43de-92c8-e72a0f990e12",
