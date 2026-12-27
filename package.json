@@ -5,6 +5,7 @@
   "scripts": {
     "test": "tsc --noEmit",
     "dev": "next dev --webpack",
+    "check:export": "node scripts/check-export.mts",
     "audit:media": "node scripts/audit-media.mts",
     "prebuild": "npm run audit:media",
     "build": "next build --webpack",

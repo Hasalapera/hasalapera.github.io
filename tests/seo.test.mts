@@ -198,3 +198,13 @@ test("the mounted sitemap lists confirmed project routes once in portfolio order
     "<loc>https://example.com/hasala-portfolio/projects/first/</loc>",
   ]);
 });
+
+test("GitHub user Pages builds infer a canonical host without enabling indexing", () => {
+  const ci = { GITHUB_ACTIONS: "true", GITHUB_REPOSITORY: "Owner/owner.github.io" };
+  const result = siteConfig(ci);
+  assert.equal(result.origin, "https://owner.github.io");
+  assert.equal(result.indexable, false);
+  assert.equal(siteConfig({ ...ci, SITE_ORIGIN: "https://example.org" }).origin, "https://example.org");
+  assert.equal(siteConfig({ ...ci, GITHUB_REPOSITORY: "Owner/portfolio" }).origin, undefined);
+  assert.equal(siteConfig({ GITHUB_REPOSITORY: ci.GITHUB_REPOSITORY }).origin, undefined);
+});

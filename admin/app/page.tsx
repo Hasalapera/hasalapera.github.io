@@ -7,6 +7,7 @@ import { resolvePage } from "../../components/sections/SectionRenderer";
 import { Icon } from "../../components/shared/Icons";
 import { FieldsPanel, pages, target, type Page } from "./Fields";
 import { PreviewPanel } from "./PreviewPanel";
+import { fieldLocation, guidance } from "./guidance";
 import s from "./editor.module.css";
 
 interface Snapshot {
@@ -18,13 +19,52 @@ interface Snapshot {
   content: PortfolioContent;
 }
 
+class SessionExpired extends Error {}
+
+function EditorNav({ page, open }: { page: Page; open: (next: Page) => void }) {
+  const [hint, show] = useState<{ name: Page; left: number; top: number }>();
+  function explain(name: Page, button: HTMLButtonElement) {
+    const box = button.getBoundingClientRect();
+    const rail = matchMedia("(min-width:1151px)").matches;
+    show({ name, left: Math.max(8, Math.min(innerWidth - 312, rail ? box.right : box.left)),
+      top: Math.max(8, Math.min(innerHeight - 132, rail ? box.top : box.bottom)) });
+  }
+  useEffect(() => {
+    if (!hint) return;
+    function close() { show(undefined); }
+    function key(e: KeyboardEvent) { if (e.key === "Escape") close(); }
+    window.addEventListener("keydown", key);
+    window.addEventListener("scroll", close, true);
+    window.addEventListener("resize", close);
+    return () => {
+      window.removeEventListener("keydown", key);
+      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", close);
+    };
+  }, [hint]);
+  return <nav aria-label="Editor" onPointerLeave={() => show(undefined)}>
+    {pages.map((name,i) => <button key={name} aria-current={page === name ? "page" : undefined}
+      aria-description={guidance[name]}
+      onPointerEnter={e => { if (e.pointerType !== "touch") explain(name, e.currentTarget); }}
+      onFocus={e => explain(name, e.currentTarget)} onBlur={() => show(undefined)}
+      onClick={() => { show(undefined); open(name); }}><Icon id={icons[i]} />{name}</button>)}
+    {hint && <span className={s.tip} aria-hidden="true" style={{left:hint.left, top:hint.top}}>
+      {guidance[hint.name]}
+    </span>}
+  </nav>;
+}
+
 async function request(path: string, body?: File | string) {
   const csrf = body === undefined ? undefined : (await requestAccess()).csrf;
+  const fallback = path === "/save"
+    ? "Save not confirmed. Download your draft and check the latest saved version before retrying."
+    : "Could not reach the editor. Check your connection and try again.";
   const response = await fetch(path, body === undefined ? { cache: "no-store" } : {
     method: "POST", headers: { "X-Editor": csrf ?? "local" }, body,
-  });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error);
+  }).catch(() => { throw new Error(fallback); });
+  if (response.status === 401) throw new SessionExpired("Sign in again to continue.");
+  const result = await response.json().catch(() => { throw new Error(fallback); });
+  if (!response.ok) throw new Error(typeof result?.error === "string" ? result.error : fallback);
   return result;
 }
 
@@ -89,17 +129,24 @@ export default function Editor() {
     lock(true);
     fail("");
     try { await work(); }
-    catch (e) { fail(e instanceof Error ? e.message : "Check the local server and retry."); }
+    catch (e) {
+      if (e instanceof SessionExpired) protect(true);
+      else fail(e instanceof Error ? e.message : "Check your connection and retry.");
+    }
     finally { lock(false); }
   }
   useEffect(() => {
+    if (base) return;
     theme(matchMedia("(prefers-color-scheme: dark)").matches);
     void run(async () => {
       const snapshot: Snapshot = await request("/content");
       saved(snapshot);
       update(snapshot.content);
     });
-  }, []);
+  }, [attempt]);
+  useEffect(() => {
+    if (error) document.getElementById("editor-error")?.focus();
+  }, [error]);
   useEffect(() => {
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
@@ -110,8 +157,8 @@ export default function Editor() {
         protect(false);
         clearTimeout(timer);
         timer = setTimeout(() => protect(true), access.remaining);
-      } catch {
-        if (active) protect(true);
+      } catch (e) {
+        if (active && e instanceof SessionExpired) protect(true);
       }
     }
     void check();
@@ -139,14 +186,30 @@ export default function Editor() {
       <button onClick={() => retry(attempt + 1)}>Resume</button>
     </section>
   </div>;
-  if (!base || !draft || !preview) return <p role="status">{error || "Opening editor…"}</p>;
+  if (!base || !draft || !preview) return <div role="status">{error || "Opening editor…"}
+    {error && <button onClick={() => retry(attempt + 1)}>Try again</button>}</div>;
   const readOnly = base.remote && !base.canWrite;
   const validation = validatePortfolioContent(draft);
   const order = resolvePage(preview).sections;
+  const blocked = busy ? "Working…" : readOnly ? "Read-only access" : !dirty ? "No unsaved changes" :
+    !validation.success ? "Fix the highlighted fields before saving." : undefined;
   const focus = target[page];
   function open(next: Page) {
     select(next);
     window.scrollTo(0, 0);
+  }
+  function locate(path: string) {
+    open(fieldLocation(path).page);
+    requestAnimationFrame(() => {
+      const form = document.querySelector("." + s.form);
+      let field: Element | null = null;
+      for (let key = path; key && !field; key = key.replace(/(\.[^.]+|^[^.]+)$/, "")) {
+        field = form?.querySelector('[data-field="' + CSS.escape(key) + '"]') ?? null;
+      }
+      const control = (field ?? form)?.querySelector<HTMLElement>("input, textarea, select, button");
+      control?.focus({ preventScroll: true });
+      control?.scrollIntoView({ block: "center" });
+    });
   }
   function download() {
     const url = URL.createObjectURL(new Blob([JSON.stringify(draft, null, 2)], { type:"application/json" }));
@@ -160,16 +223,13 @@ export default function Editor() {
   return <div className={s.shell} data-night={dark}>
     <aside>
       <strong>{preview.name}</strong>
-      <nav aria-label="Editor">
-        {pages.map((name,i) => <button key={name} aria-current={page === name ? "page" : undefined}
-          onClick={() => open(name)}><Icon id={icons[i]} />{name}</button>)}
-      </nav>
+      <EditorNav page={page} open={open} />
       <button disabled={busy} onClick={() => {
         if (dirty && !confirm("Sign out and discard unsaved changes?")) return;
         void run(async () => { await request("/logout",""); edit(base.content); protect(true); setTimeout(() => location.replace("/"), 50); });
       }}>Sign out ↗</button>
     </aside>
-    <main>
+    <main aria-label="Portfolio editor">
       <header className={s.bar}>
         <h1>{page}</h1>
         <button aria-label="Toggle editor theme" onClick={() => theme(!dark)}><Icon id={dark ? "sun" : "theme"} /></button>
@@ -177,7 +237,7 @@ export default function Editor() {
           if (confirm("Discard all unsaved changes and staged files?"))
             void run(async () => { if (!readOnly) await request("/discard",""); update(base.content); });
         }}>Discard</button>
-        <button className={s.primary} disabled={busy || readOnly || !dirty || !validation.success} onClick={() => {
+        <button className={s.primary} title={blocked} disabled={!!blocked} aria-describedby={!validation.success ? "draft-errors" : undefined} onClick={() => {
           if (!confirm(base.remote ?
             "Commit this draft and its media to public GitHub main? Hidden records will also be public. A successful build will update the live site automatically." :
             "Save to local portfolio files? Hidden records and media will also be public in a future export.")) return;
@@ -188,14 +248,30 @@ export default function Editor() {
           });
         }}>{base.remote ? "Publish to GitHub" : "Save locally"}</button>
       </header>
+      <p className={s.intro}>{guidance[page]}</p>
       <div className={s.status} role="status">
         <span>{busy ? "Working…" : dirty ? "Unsaved draft" : notice || (base.remote ? "GitHub workspace" : "Local workspace")}</span>
         {dirty && <button onClick={download}>Download draft JSON</button>}
         <span>{base.remote ? readOnly ? "Read-only · Preview drafts only" : "Owner · GitHub main" : "Private editor · Publishing disconnected"}</span>
       </div>
-      {error && <div role="alert" className={s.warning}>{error} <a href="/" target="_blank" rel="noreferrer">Open sign-in ↗</a></div>}
-      {!validation.success && <div role="alert" className={s.warning}>
-        {validation.errors.map((e,i) => <div key={i}>{e.path} — {e.message}</div>)}
+      {error && <div id="editor-error" tabIndex={-1} role="alert" className={s.warning}>
+        <strong>Action unsuccessful</strong><p>{error}</p>
+        {dirty && <p>Your draft is still in this tab. A JSON backup excludes uploads.</p>}
+        <button onClick={() => fail("")}>Dismiss</button>
+      </div>}
+      {!validation.success && <div id="draft-errors" role="alert" className={s.warning}>
+        <strong>Fix these fields to save. The preview shows your last valid draft.</strong>
+        {validation.errors.map(({path, message}) => {
+          const match = /^skills\[(\d+)\]\.skills\[(\d+)\]\.(name|example)$/.exec(path);
+          const group = match && draft.skills[Number(match[1])];
+          const location = fieldLocation(path);
+          const field = match && group
+            ? [group.title || "Skills", group.skills[Number(match[2])]?.name || "Skill " + (Number(match[2]) + 1), match[3]].join(" / ")
+            : location.label;
+          return <button className={s.issue} key={path + message} onClick={() => locate(path)}>
+            {location.page} · {field} — {message} ↗
+          </button>;
+        })}
       </div>}
       <div className={s.grid}>
         {page === "Overview" ? <div>
@@ -211,7 +287,7 @@ export default function Editor() {
           </section>
         </div> : <div className={s.form} inert={busy}>
           {focus && !order.some(x => x.id === focus) && <p>This section is hidden or has no visible content.</p>}
-          <FieldsPanel page={page} data={draft} update={update}
+          <FieldsPanel errors={validation.success ? [] : validation.errors} page={page} data={draft} update={update}
             upload={(file, done) => void run(async () => {
               if (readOnly) throw new Error("Uploads are disabled in read-only mode.");
               if (file.size > 8388608) throw new Error("Choose a file under 8 MB.");

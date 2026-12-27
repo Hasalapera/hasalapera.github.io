@@ -103,7 +103,7 @@
   object-fit: contain;
 }
 /* The outline fits only this opaque studio image. Replacements keep their own alpha. */
-.portrait:has(img[src$="/portraits/hasala-studio.png"]) {
+.portrait:has(img[src$="/portraits/hasala-studio.png"], img[src$="/portraits/hasala-studio.webp"]) {
   mask: url("./studio-outline.svg") center / contain no-repeat;
 }
 .portrait > [aria-hidden] {

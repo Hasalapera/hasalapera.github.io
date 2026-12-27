@@ -120,3 +120,24 @@
   .shell fieldset fieldset {padding:.5rem}
   .form :is(input,select,textarea) {font-size:1rem}
 }
+
+.form .problem {
+  display: block;
+  margin: -.5rem 0 1rem;
+  font-weight: 600;
+  color: #a31b26;
+}
+.form [aria-invalid=true] { border: 2px solid #a31b26; }
+.shell[data-night=true] .problem { color: #ffaaaa; }
+.shell[data-night=true] .form [aria-invalid=true] { border-color: #ffaaaa; }
+
+.intro { margin:.4rem 0 0; max-width:68ch; color:var(--muted) }
+.tip {
+  position:fixed; z-index:20; width:min(19rem,calc(100vw - 1rem));
+  padding:.8rem 1rem; border:1px solid var(--hair); border-radius:.85rem;
+  background:var(--paper); color:var(--ink); font-size:.9rem;
+  box-shadow:0 5px 22px #0002;
+}
+.warning { border-style:solid; border-inline-start:4px solid #bc3640; background:var(--wash) }
+.shell .issue { display:block; text-align:left; border:0; text-decoration:underline; text-underline-offset:.18em }
+.shell .issue:hover { background:var(--paper) }

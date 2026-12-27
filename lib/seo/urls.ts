@@ -23,7 +23,12 @@ function productionOrigin(input: string): string {
 }
 
 export function siteConfig(env: Readonly<Record<string, string | undefined>>): SiteConfig {
-  const origin = env.SITE_ORIGIN ? productionOrigin(env.SITE_ORIGIN) : undefined;
+  // The approved workflow builds a root user site. Never infer indexing consent.
+  const [owner, repository] = (env.GITHUB_REPOSITORY ?? "").toLowerCase().split("/");
+  const pages = env.GITHUB_ACTIONS === "true" && owner && repository === owner + ".github.io"
+    ? "https://" + repository : undefined;
+  const host = env.SITE_ORIGIN || pages;
+  const origin = host ? productionOrigin(host) : undefined;
   const basePath = normalizeBasePath(env.NEXT_PUBLIC_BASE_PATH);
   const flag = env.SEO_INDEXABLE ?? "false";
   if (flag !== "true" && flag !== "false") throw new TypeError("SEO_INDEXABLE must be true or false.");

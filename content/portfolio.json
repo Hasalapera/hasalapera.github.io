@@ -229,7 +229,16 @@
     "scrollReveal": true,
     "heroTransition": true
   },
-  "seo": {},
+  "seo": {
+    "title": "Hasala Perera | Software Engineering Portfolio",
+    "description": "Explore Hasala Perera’s software engineering portfolio, full-stack development skills, certifications and ICT journey at the University of Ruhuna.",
+    "socialImage": {
+      "src": "portraits/hasala-studio.webp",
+      "width": 1440,
+      "height": 1440,
+      "alt": "Hasala Perera smiling and looking to the side"
+    }
+  },
   "footer": {
     "visible": true,
     "showName": true,
@@ -238,16 +247,16 @@
   "email": "hasalashe777@gmail.com",
   "portrait": {
     "photo": {
-      "src": "portraits/hasala-studio.png",
-      "width": 2048,
-      "height": 2048,
+      "src": "portraits/hasala-studio.webp",
+      "width": 1440,
+      "height": 1440,
       "alt": "Hasala Perera smiling and looking to the side"
     },
     "sketch": {
       "light": {
-        "src": "portraits/hasala-studio.png",
-        "width": 2048,
-        "height": 2048,
+        "src": "portraits/hasala-studio.webp",
+        "width": 1440,
+        "height": 1440,
         "alt": ""
       }
     }

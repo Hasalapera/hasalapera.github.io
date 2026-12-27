@@ -28,7 +28,7 @@ jobs:
       - run: npm run build
         env:
           ADMIN_ORIGIN: https://hasala-portfolio-admin.hasalapera.workers.dev
-          SEO_INDEXABLE: 'false'
+          SEO_INDEXABLE: 'true'
       - run: test -s out/index.html && test -s out/admin/index.html
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

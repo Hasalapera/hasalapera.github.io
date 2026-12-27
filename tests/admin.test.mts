@@ -93,3 +93,15 @@ test("server enforces expiry independently of the browser", async t => {
   const cookie = (await login()).headers.get("set-cookie")!.split(";")[0];
   assert.equal((await fetch(origin + "/content", { headers: { cookie } })).status, 401);
 });
+
+test("restoring an earlier snapshot preserves media and checks the current revision", async t => {
+  const root = await workspace(t);
+  await cp(join(import.meta.dirname, "../public/media"), join(root, "public/media"), { recursive: true });
+  const store = createStore(root);
+  const previous = await store.load();
+  const change = await store.save({ ...previous.content, name: "Temporary preview" }, previous.version);
+  await assert.rejects(store.save(previous.content, previous.version), { status: 409 });
+  assert.equal((await store.load()).version, change.version);
+  await store.save(previous.content, change.version);
+  assert.deepEqual((await store.load()).content, previous.content);
+});

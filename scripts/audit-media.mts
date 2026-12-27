@@ -1,3 +1,4 @@
+import { smallerImages } from "../lib/media/responsive.ts";
 import { constants } from "node:fs";
 import { lstat, open, readFile, readdir } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -33,6 +34,12 @@ export async function auditMedia(input: unknown, projectRoot: string) {
   const uses = new Map<string, string[]>();
   const result = validatePortfolioContent(input);
   const refs = result.success ? collectMediaReferences(result.data) : [];
+  for (const { path, image } of refs.slice()) {
+    if (!image) continue;
+    for (const variant of smallerImages(image)) {
+      refs.push({ path: path + " (" + variant.width + "w)", src: variant.src, image: variant });
+    }
+  }
   if (!result.success) errors.push(...result.errors);
 
   // Walk only real directories, starting at a trusted checkout. Never use a

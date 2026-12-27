@@ -21,7 +21,7 @@ The local server binds to IPv4 loopback. Use it only on your own trusted compute
 
 Use the sidebar to edit content. Enable a section and add visible records for it to appear in the preview. Switch between desktop and phone, select a theme, and expand the preview to inspect it. Drafts stay in memory. Closing the tab loses unsaved edits. Download draft JSON before reloading after a conflict. The download excludes staged files. Compare changes with the latest local version and reapply them before saving.
 
-Upload a trusted PDF for the CV or a still JPEG, PNG or WebP image up to 8 MB and 25 megapixels. Images are converted to WebP. PDF checks cover the file signature and ending only. Preview the document yourself. Save locally writes approved content to `content/portfolio.json` and referenced uploads to `public/media/`. Removing a reference leaves existing public files on disk. Review unused files and hidden records before any release. Rebuild the public export after saving. GitHub and deployment are disconnected.
+Upload a trusted PDF for the CV or a still JPEG, PNG or WebP image up to 8 MB and 25 megapixels. Images are converted to WebP. PDF checks cover the file signature and ending only. Preview the document yourself. Save locally writes approved content to `content/portfolio.json` and referenced uploads to `public/media/`. Removing a reference leaves existing public files on disk. Review unused files and hidden records before any release. Rebuild the public export after saving. Local saves do not publish to GitHub.
 
 ## GitHub owner access
 
@@ -34,12 +34,25 @@ Run these checks from the project root. The last build leaves the root preview i
 ```sh
 npm test
 node --test tests/*.test.mts
-npm run audit:media
+npm run worker:check
+npm run admin:build
 NEXT_PUBLIC_BASE_PATH=/hasala-portfolio npm run build
+NEXT_PUBLIC_BASE_PATH=/hasala-portfolio npm run check:export
 npm run build
+npm run check:export
 ```
 
 `npm test` checks project types. The Node command runs the behavioral suites. Each npm build checks media before export and generates any configured search discovery files afterward. Check the exported homepage and 404 page under the matching mount.
+
+Run the export check with the same environment as the build. It compares visible sections, project pages, local links, responsive images, search files and the optional admin entry against the content and settings. It also checks for known private markers. Review the diff separately for anything that should stay private.
+
+## Drafts and recovery
+
+Each skill needs a name and a usage example. Check the highlighted fields if saving is disabled. The preview keeps the last valid version. An empty group stays hidden.
+
+Before restoring, download your draft, keep the original uploads and check the latest commit on main. If a publish result is unclear, confirm the commit and its Pages run before retrying. A failed deployment can leave an earlier version online.
+
+To recover content, inspect an earlier version with `git show <commit>:content/portfolio.json`. Compare it with current content and reapply only the intended changes in a working copy. Recover any missing referenced files from the same revision. Run the checks above and review the preview before approving a new commit. Keep the history intact.
 
 ## What works
 
@@ -56,7 +69,7 @@ Use `animations` in `content/portfolio.json` to set `durationMs` and switch `her
 
 ## Publishing later
 
-Local previews default to `noindex, nofollow`. Leave `SITE_ORIGIN` unset until the production HTTPS origin is confirmed. Use `NEXT_PUBLIC_BASE_PATH` for a repository mount. Enable `SEO_INDEXABLE=true` only for an approved release. Review the generated URLs and sitemap before publishing.
+Local previews default to `noindex, nofollow`. Set `SITE_ORIGIN` to the confirmed HTTPS origin for canonical and social URLs. On GitHub Actions, an owner.github.io repository supplies that origin by default. Use `NEXT_PUBLIC_BASE_PATH` for a repository mount. Enable `SEO_INDEXABLE=true` only for an approved release. Review the generated URLs and sitemap before publishing.
 
 Hidden content and unlinked public files may still be accessible. Keep private drafts, backups, keys and tokens outside public assets and version control.
 

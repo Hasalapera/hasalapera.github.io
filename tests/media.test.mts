@@ -137,3 +137,11 @@ test("the media directory itself cannot be a symlink", async t => {
   symlinkSync(media, join(site, "public/media"), "dir");
   assert.equal((await auditMedia(empty, site)).errors[0].code, "UNSAFE_ROOT");
 });
+
+test("the media audit checks each responsive studio portrait file", async t => {
+  const { root } = fixture(t);
+  const photo = { ...image, src: "portraits/hasala-studio.webp", width: 1440, height: 1440 };
+  const report = await auditMedia({ ...empty, portrait: { photo, sketch: { light: image } } }, root);
+  assert.ok(report.errors.some(e => e.code === "MISSING_FILE" && e.message.endsWith("hasala-studio-480.webp")));
+  assert.ok(report.errors.some(e => e.code === "MISSING_FILE" && e.message.endsWith("hasala-studio-800.webp")));
+});

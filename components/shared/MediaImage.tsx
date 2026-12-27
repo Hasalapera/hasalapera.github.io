@@ -1,3 +1,4 @@
+import { smallerImages } from "../../lib/media/responsive";
 import type { ImageAsset, ThemeImage } from "../../lib/content/types";
 import { resolveMediaPath } from "../../lib/media/paths";
 import { RecoverableImage } from "../interactive/RecoverableImage";
@@ -12,9 +13,16 @@ interface MediaImageProps {
 
 export function MediaImage({ asset, className, eager, fallback }: MediaImageProps) {
   const { src, width, height, alt } = asset;
+  const variants = smallerImages(asset);
+  const url = (path: string) => resolveMediaPath(path, process.env.NEXT_PUBLIC_BASE_PATH, "image");
   const props = {
-    src: resolveMediaPath(src, process.env.NEXT_PUBLIC_BASE_PATH, "image"),
+    src: url(src),
+    ...(variants.length > 0 && {
+      srcSet: [...variants, asset].map(image => url(image.src) + " " + image.width + "w").join(", "),
+      sizes: "(max-width: 850px) min(80vw, 46svh), (max-aspect-ratio: 1/1) min(80vw, 46svh), 40vw",
+    }),
     width, height, alt, className,
+    fetchPriority: eager ? "high" as const : undefined,
     loading: eager ? "eager" as const : "lazy" as const,
   };
   return fallback

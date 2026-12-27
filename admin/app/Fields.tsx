@@ -1,3 +1,4 @@
+import type { ValidationError } from "../../lib/content/validate";
 import type { ReactNode } from "react";
 import type { PortfolioContent } from "../../lib/content/types";
 import { themeContrast } from "../../lib/theme/contrast";
@@ -38,11 +39,13 @@ const confirmRemove = () => window.confirm("Remove this item from the draft? The
 const item = () => ({ id: crypto.randomUUID(), visible: true });
 const empty = { src: "", alt: "", width: 0, height: 0 };
 
-export function FieldsPanel({ page, data, update, upload }: {
+export function FieldsPanel({ page, data, update, upload, errors }: {
+  errors: readonly ValidationError[];
   page: Page; data: PortfolioContent; update: (next: PortfolioContent) => void;
   upload: (file: File, done: Change) => void;
 }) {
-  function fields(schema: Fields, values: RecordValue, change: Change) {
+  const problems = new Map(errors.map(error => [error.path, error.message]));
+  function fields(schema: Fields, values: RecordValue, change: Change, parent = "") {
     return Object.entries(schema).map(([key, kind]) => {
       const value = values[key];
       function set(next: unknown) {
@@ -50,14 +53,20 @@ export function FieldsPanel({ page, data, update, upload }: {
         if (next === undefined || (next === "" && ["date", "optional"].includes(kind))) delete updated[key];
         change(updated);
       }
-      return <div key={key}>{control(kind, key, value, set)}</div>;
+      const path = parent ? parent + "." + key : key;
+      const problem = problems.get(path);
+      return <div key={key} data-field={path}>
+        {control(kind, key, value, set, path)}
+        {problem && <small className={s.problem} id={"error-" + path}>{problem}</small>}
+      </div>;
     });
   }
 
-  function collection(label: string, rows: RecordValue[], schema: Fields, add: (() => RecordValue) | null, change: Change) {
+  function collection(label: string, rows: RecordValue[], schema: Fields, add: (() => RecordValue) | null, change: Change, parent: string) {
     const gallery = schema === imageFields;
+    const Heading = schema === skill || gallery ? "h3" : "h2";
     return <>
-      <header><h3>{title(label)} ({rows.length})</h3>
+      <header><Heading>{title(label)} ({rows.length})</Heading>
         {add && <button onClick={() => change([...rows, add()])}>+ Add {label}</button>}
       </header>
       {rows.map((row, i) => {
@@ -74,7 +83,10 @@ export function FieldsPanel({ page, data, update, upload }: {
             <button disabled={i === rows.length - 1} aria-label="Move down" onClick={() => move(1)}>↓</button>
             {add && <button onClick={() => confirmRemove() && change(rows.filter((_, j) => i !== j))}>Delete</button>}
           </header>
-          {gallery ? asset(row, replace, false) : fields(schema, row, replace)}
+          {gallery ? asset(row, replace, false) : fields(schema, row, replace, parent + "[" + i + "]")}
+          {schema === group && row.visible === true &&
+            !(row.skills as RecordValue[]).some(child => child.visible) &&
+            <p role="status">This group stays hidden until it has a visible skill.</p>}
         </fieldset>;
       })}
     </>;
@@ -100,11 +112,13 @@ export function FieldsPanel({ page, data, update, upload }: {
     </>;
   }
   const imageFields: Fields = {};
-  function control(kind: Kind, key: string, value: unknown, set: Change): ReactNode {
+  function control(kind: Kind, key: string, value: unknown, set: Change, path = key): ReactNode {
     const label = title(key);
+    const invalid = problems.has(path)
+      ? { "aria-invalid": true, "aria-describedby": "error-" + path } as const : {};
     const row = value as RecordValue;
-    if (kind === "skills") return collection("skill", value as RecordValue[], skill, () => ({...item(), name:"", example:""}), set);
-    if (kind === "gallery") return collection("image", value as RecordValue[], imageFields, () => ({ ...empty }), set);
+    if (kind === "skills") return collection("skill", value as RecordValue[], skill, () => ({...item(), name:"", example:""}), set, path);
+    if (kind === "gallery") return collection("image", value as RecordValue[], imageFields, () => ({ ...empty }), set, path);
     if (kind === "flag") return <label className={s.check}>{label}
       <input type="checkbox" checked={!!value} onChange={e => set(e.target.checked)} /></label>;
     if (kind === "mode" || kind === "type") return <label>{label}
@@ -118,16 +132,16 @@ export function FieldsPanel({ page, data, update, upload }: {
         kind === "pair" ? { light: "image", dark: "image" } : seo;
       return <fieldset><legend>{label}</legend>
         {kind === "image" || kind === "pdf" ? asset(kind === "pdf" ? { src: value } : row, set, kind === "pdf")
-          : fields(schema, row ?? {}, set)}
+          : fields(schema, row ?? {}, set, path)}
         {!!value && !required && <button onClick={() => confirmRemove() && set(undefined)}>Remove {label}</button>}
       </fieldset>;
     }
     if (kind === "list") return <label>{label} · one per line
       <textarea value={(value as string[]).join("\n")} onChange={e => set(e.target.value ? e.target.value.split("\n") : [])} />
     </label>;
-    if (kind === "long") return <label>{label}<textarea rows={4} value={String(value ?? "")}
+    if (kind === "long") return <label>{label}{key === "example" && " (required)"}<textarea {...invalid} required={!schemaOptional(key)} rows={4} value={String(value ?? "")}
       onChange={e => set(e.target.value || (schemaOptional(key) ? undefined : ""))} /></label>;
-    return <label>{label}<input type={kind === "color" ? "color" : kind === "duration" ? "number" : "text"}
+    return <label>{label}<input {...invalid} required={kind === "text"} type={kind === "color" ? "color" : kind === "duration" ? "number" : "text"}
       placeholder={kind === "date" ? "YYYY, YYYY-MM or YYYY-MM-DD" : undefined}
       value={String(value ?? "")} onChange={e => set(kind === "duration" ? Number(e.target.value) : e.target.value)} /></label>;
   }
@@ -138,9 +152,9 @@ export function FieldsPanel({ page, data, update, upload }: {
   const root = data as unknown as RecordValue;
   const change: Change = value => update(value as PortfolioContent);
   const list = (key: string, label: string, schema: Fields, add: (() => RecordValue) | null) =>
-    collection(label, root[key] as RecordValue[], schema, add, value => change({ ...data, [key]: value }));
+    collection(label, root[key] as RecordValue[], schema, add, value => change({ ...data, [key]: value }), key);
   const nested = (key: string, schema: Fields) =>
-    fields(schema, root[key] as RecordValue, value => change({ ...data, [key]: value }));
+    fields(schema, root[key] as RecordValue, value => change({ ...data, [key]: value }), key);
   const schema = (o: object, kind: Kind): Fields => Object.fromEntries(Object.keys(o).map(k => [k, kind]));
   const sectionId = target[page];
   const index = data.sections.findIndex(x => x.id === sectionId);
@@ -150,7 +164,7 @@ export function FieldsPanel({ page, data, update, upload }: {
   switch (page) {
     case "Profile": return <>
       {fields({ name:"text", initials:"text", status:"optional" }, root, change)}
-      {data.headline.map((part, i) => <label key={i}>Headline {i + 1}
+      {data.headline.map((part, i) => <label key={i} data-field={`headline[${i}]`}>Headline {i + 1}
         <input value={part} onChange={e => change({ ...data, headline: data.headline.map((v,j) => j === i ? e.target.value : v) })} />
       </label>)}
       {fields({ roles:"list", about:"long", interests:"list" }, root, change)}
@@ -174,16 +188,16 @@ export function FieldsPanel({ page, data, update, upload }: {
           change({...data, sections:[...data.sections,{id, title:"", navigationLabel:"", visible:false, showInNavigation:true}]})}>Add {id}</button>)}
     </>;
     case "Labels": return nested("labels",schema(data.labels,"text"));
-    case "SEO & footer": return <>{nested("seo",seo)}<h3>Footer</h3>{nested("footer",schema(data.footer,"flag"))}</>;
+    case "SEO & footer": return <>{nested("seo",seo)}<h2>Footer</h2>{nested("footer",schema(data.footer,"flag"))}</>;
     case "Appearance": return <>
-      {fields({defaultMode:"mode"},data.theme as unknown as RecordValue, theme => change({...data,theme}))}
+      {fields({defaultMode:"mode"},data.theme as unknown as RecordValue, theme => change({...data,theme}), "theme")}
       {(["light","dark"] as const).map(mode => <fieldset key={mode}><legend>{title(mode)}</legend>
         {fields(schema(data.theme[mode],"color"),data.theme[mode] as unknown as RecordValue,
-          colors => change({...data,theme:{...data.theme,[mode]:colors}}))}
+          colors => change({...data,theme:{...data.theme,[mode]:colors}}), "theme." + mode)}
         {themeContrast(data.theme[mode]).filter(x => !x.passes).map(x =>
           <small key={x.foreground+x.background}>Low contrast for {x.foreground} on {x.background}</small>)}
       </fieldset>)}
-      <h3>Animations</h3>{nested("animations",{...schema(data.animations,"flag"),durationMs:"duration"})}
+      <h2>Animations</h2>{nested("animations",{...schema(data.animations,"flag"),durationMs:"duration"})}
     </>;
   }
 }

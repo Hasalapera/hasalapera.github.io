@@ -252,3 +252,18 @@ test("certifications start collapsed with a sketch, optional links and no embedd
   assert.doesNotMatch(section, /<img|<details[^>]* open|Private|Hidden/);
   assert.equal(section.match(/<a /g)?.length, 2);
 });
+
+test("studio layers share responsive sources and the high priority portrait fetch", () => {
+  const photo = { src: "portraits/hasala-studio.webp", width: 1440, height: 1440, alt: "Studio" };
+  const html = render([], { portrait: { photo, sketch: { light: { ...photo, alt: "" } } } });
+  const images = html.match(/<img [^>]+>/g) ?? [];
+  assert.equal(images.length, 2);
+  for (const tag of images) {
+    assert.match(tag, /srcset="[^"]*studio-480.webp 480w, [^"]*studio-800.webp 800w, [^"]*studio.webp 1440w"/i);
+    assert.match(tag, /fetchpriority="high"/i);
+  }
+  for (const width of [480, 800, 1440]) {
+    const suffix = width === 1440 ? "" : "-" + width;
+    assert.ok(readFileSync(join(root, "public/media/portraits/hasala-studio" + suffix + ".webp")).length > 0);
+  }
+});
