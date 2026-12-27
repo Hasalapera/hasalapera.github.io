@@ -81,8 +81,10 @@ function Envelope() {
     <path d="M121 390 270 275M518 390 371 275M130 381H504" />
     <path fill="url(#envelope-tone)" d="M121 180 270 275 121 390ZM518 180 371 275 518 390Z"/>
     <path strokeDasharray="7 8" d="M359 320C607 426 615 169 494 263S562 393 604 145"/>
-    <path fill={paper} d="M510 87 697 25 620 166 591 116 561 140 569 100Z"/>
-    <path d="M569 100 697 25 591 116 561 140Z" fill="url(#envelope-tone)"/>
+    <g data-plane="">
+      <path fill={paper} d="M510 87 697 25 620 166 591 116 561 140 569 100Z"/>
+      <path d="M569 100 697 25 591 116 561 140Z" fill="url(#envelope-tone)"/>
+    </g>
   </g>;
 }
 

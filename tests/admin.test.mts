@@ -37,14 +37,15 @@ test("file validation and staging keep abandoned uploads out of public media", a
   const cv = Buffer.from("%PDF-1.4\nTest\n%%EOF");
   const { src } = await api.upload(cv, "application/pdf");
   const media = join(root, "public/media");
-  const { portrait, ...withoutPortrait } = snapshot.content;
-  // The isolated media directory starts empty, including group artwork.
-  const draft = { ...withoutPortrait, skills: [], cv: src };
-  assert.deepEqual(await readdir(media), []);
+  // Validate existing references while isolating new uploads from the real site.
+  await cp(join(import.meta.dirname, "../public/media"), media, { recursive: true });
+  const before = (await readdir(media)).sort();
+  assert.ok(!before.includes(src));
+  const draft = { ...snapshot.content, cv: src };
   await assert.rejects(api.save({ ...draft, seo: { socialImage: {
     src:"missing.jpg", width:1, height:1, alt:"Missing",
   } } }, snapshot.version), { status: 422 });
-  assert.deepEqual(await readdir(media), []);
+  assert.deepEqual((await readdir(media)).sort(), before);
   assert.ok(api.staged.has(src));
   await api.save(draft, snapshot.version);
   assert.deepEqual(await readFile(join(media, src)), cv);

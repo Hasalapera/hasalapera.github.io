@@ -236,3 +236,19 @@ test("shelf art follows the topic, then visible names, without showing legacy up
     ["frontend", "backend", "database", "tools", "frontend", "code", "cloud", "mobile", "design"]);
   assert.doesNotMatch(html, /old\.png/);
 });
+
+test("certifications start collapsed with a sketch, optional links and no embedded document", () => {
+  const html = render([], { sections: configured("certifications"), certifications: [
+    { id: "one", title: "First", issuer: "Issuer A", visible: true, issueDate: "2023",
+      expiryDate: "2030", credentialId: "ABC-123", verificationUrl: "https://example.org/check",
+      preview: { src: "certificate.png", width: 120, height: 100, alt: "Sample" } },
+    { id: "two", title: "Second", issuer: "Issuer B", visible: true },
+    { id: "three", title: "Private", issuer: "Hidden", visible: false },
+  ] });
+  const section = html.match(/<section id="certifications"[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.equal(section.match(/<summary>/g)?.length, 2);
+  assert.match(section, /cert-pencil/);
+  assert.match(section, /First.*Issuer A.*2023.*2030.*ABC-123.*certificate.png.*example.org\/check.*Second.*Issuer B/s);
+  assert.doesNotMatch(section, /<img|<details[^>]* open|Private|Hidden/);
+  assert.equal(section.match(/<a /g)?.length, 2);
+});

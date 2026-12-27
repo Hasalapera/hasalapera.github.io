@@ -21,7 +21,18 @@
 .timeline {
   width: 100%;
   margin: 1rem 0 0 .5rem;
-  border-inline-start: 1px solid var(--border);
+  position: relative;
+}
+.timeline > div {
+  position: relative;
+}
+.timeline > div::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: var(--border);
+  transform-origin: top;
 }
 .timeline article {
   position: relative;
@@ -109,17 +120,6 @@
   width: 100%;
   margin-top: 1.25rem;
 }
-.certs {
-  position: relative;
-  min-height: 25rem;
-}
-.preview {
-  position: absolute;
-  inset: 0 0 0 53%;
-  margin: 0;
-  padding: 1rem;
-  overflow: auto;
-}
 .gallery {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
@@ -136,13 +136,14 @@
 .card h3 {
   margin-top: 1rem;
 }
-.card small, .certName small {
+.card small {
   font-size: 1rem;
   color: var(--muted-text);
 }
 .cover {
   position: relative;
   aspect-ratio: 16/10;
+  overflow: hidden;
 }
 .cover img, .cover div {
   position: absolute;
@@ -155,31 +156,39 @@
 .card:is(:hover,:focus-visible) .cover [data-switch=true] {
   opacity: 0;
 }
-.certName {
-  width: 45%;
-  padding: 1rem;
-  text-align: start;
+.certs details {
   border-bottom: 1px solid var(--rule);
 }
-.certName strong, .certName small {
-  display: block;
+.certs summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem .75rem;
+  font: 600 clamp(1.1rem, 1.55vw, 1.55rem)/1.3 var(--font-heading);
+  border-radius: .7rem;
 }
-.certName[aria-expanded=true], button.certName:hover {
-  background: var(--surface);
-  border-radius: .75rem;
+.certs summary::-webkit-details-marker { display: none; }
+.certs summary svg { flex: none; }
+.certs summary:hover, .certs details[open] summary { background: var(--surface); }
+.certs details[open] summary svg { rotate: 45deg; }
+.certDetails {
+  display: grid;
+  gap: .55rem;
+  padding: 1rem .75rem 1.25rem;
+  font-size: 1rem;
 }
-.certName[aria-expanded]::before {
-  content: "↗";
-  float: right;
+.certDetails p:not(:first-child) { color: var(--muted-text); }
+.certDetails p :is(svg,span) {
+  display: inline-block;
+  width: 18px;
+  vertical-align: middle;
+  margin-right: .6rem;
+  text-align: center;
 }
-.preview img {
-  width: 100%;
-  height: 80%;
-  object-fit: contain;
-}
-.preview .actions {
-  justify-content: center;
-}
+.certDetails .actions { margin-top: .5rem; }
 .detail {
   max-width: 90rem;
   margin: auto;
@@ -227,18 +236,6 @@
   margin-top: 2rem;
 }
 @media (max-width: 850px), (max-aspect-ratio: 1/1) {
-  .certs {
-    min-height: 0;
-  }
-  .certName {
-    width: 100%;
-  }
-  .preview {
-    position: static;
-  }
-  .preview img {
-    height: auto;
-  }
   .overview, .facts, .gallery {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.75rem;
@@ -251,17 +248,45 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion]) .certs summary svg { transition: rotate min(220ms, var(--duration)) ease; }
+  :global(html[data-motion]) .timeline > [data-entered]::before {
+    animation: growLine var(--duration) ease-out;
+  }
+  :global(html[data-motion]) .timeline > [data-entered] article::before {
+    animation: markPoint var(--duration) ease-out;
+  }
+  :global(html[data-hover]) .cover img {
+    transition: scale var(--duration) ease-out;
+  }
+  :global(html[data-hover]) .card:is(:hover, :focus-visible) .cover img {
+    scale: 1.035;
+  }
+  :global(html[data-hover]) .actions a {
+    transition: translate min(200ms, var(--duration)) ease-out;
+  }
+  :global(html[data-hover]) .actions a:is(:hover, :focus-visible) {
+    translate: 0 -2px;
+  }
   :global(html[data-hover]) .cover [data-switch=true] {
     transition: opacity var(--duration) ease-out;
   }
   :global(html[data-hover]) .card:is(:hover, :focus-visible) {
     translate: 0 -4px;
   }
-  :global(html[data-motion]) :is(.preview, .timeline > div, .email small:not(:empty)) {
+  :global(html[data-motion]) :is(.certs details[open] .certDetails, .timeline > div, .email small:not(:empty)) {
     animation: appear var(--duration) ease-out;
   }
 }
 @keyframes appear {
   from { opacity: .6; translate: 0 6px; }
   to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes growLine {
+  from { transform: scaleY(0); }
+}
+@keyframes markPoint {
+  from { scale: .6; }
+  65% { scale: 1.22; }
+  to { scale: 1; }
 }

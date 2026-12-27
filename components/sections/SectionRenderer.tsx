@@ -5,17 +5,13 @@ import {
   getNavigationItems, getVisibleJourneyEntries, getVisibleSections,
   getVisibleProjects, getVisibleSkillGroups, getVisibleCertifications, getVisibleSocialLinks,
 } from "../../lib/content/selectors";
-import { resolveMediaPath } from "../../lib/media/paths";
-import { Certificates } from "../interactive/PortfolioControls";
-import { SectionFrame } from "../layout/SectionFrame";
-import { MediaImage } from "../shared/MediaImage";
+import { CertificationsSection } from "./CertificationsSection";
 import { AboutSection } from "./AboutSection";
 import { ContactSection } from "./ContactSection";
 import { HeroSection } from "./HeroSection";
 import { JourneySection } from "./JourneySection";
 import { SkillsSection } from "./SkillsSection";
 import { WorkSection } from "./WorkSection";
-import s from "./Portfolio.module.css";
 
 type SectionRenderer = (
   section: SectionConfig,
@@ -39,20 +35,7 @@ function createRenderers(data: Readonly<PortfolioContent>) {
     skills: ({ title }) => <SkillsSection title={title} label={labels.skillExample} groups={getVisibleSkillGroups(data)} />,
     journey: ({ title }) => <JourneySection title={title} entries={getVisibleJourneyEntries(data)}
       labels={labels} bridge={illustrations.bridge} />,
-    certifications: ({ title }) => (
-      <SectionFrame id="certifications" title={title} wide>
-        <Certificates items={getVisibleCertifications(data).map(item => ({
-          id: item.id, title: item.title, detail: [item.issuer, item.issueDate].filter(Boolean).join(" · "),
-          preview: (item.preview || item.verificationUrl) && <>
-            {item.preview && <MediaImage asset={item.preview} />}
-            <div className={s.actions}>
-              {item.preview && <a href={resolveMediaPath(item.preview.src, process.env.NEXT_PUBLIC_BASE_PATH, "image")}>{labels.viewCertificate}</a>}
-              {item.verificationUrl && <a href={item.verificationUrl}>{labels.verifyCertificate} ↗</a>}
-            </div>
-          </>,
-        }))} />
-      </SectionFrame>
-    ),
+    certifications: ({ title }) => <CertificationsSection title={title} items={getVisibleCertifications(data)} labels={labels} />,
     contact: ({ title }) => <ContactSection title={title} email={data.email} links={getVisibleSocialLinks(data)}
       labels={labels} envelope={illustrations.envelope} />,
   } satisfies Record<SectionId, SectionRenderer>;

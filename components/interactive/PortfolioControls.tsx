@@ -16,27 +16,9 @@ export function JourneyFilters({ entries, labels }: {
       {options.map(key => <button key={key} aria-pressed={selected === key} onClick={() => select(key)}>{labels[key]}</button>)}
     </div>
     <div className={s.timeline}>
-      {entries.map(item => <div key={item.id} hidden={selected !== "all" && selected !== item.type}>{item.content}</div>)}
+      {entries.map(item => <div key={item.id} data-reveal="milestone" hidden={selected !== "all" && selected !== item.type}>{item.content}</div>)}
     </div>
   </>;
-}
-
-export function Certificates({ items }: {
-  items: { id: string; title: string; detail: string; preview: ReactNode }[];
-}) {
-  const [current, select] = useState(items.find(item => item.preview)?.id);
-  return <div className={s.certs}>
-    {items.map(({ id, title, detail, preview }) => {
-      const name = <><strong>{title}</strong><small>{detail}</small></>;
-      if (!preview) return <div key={id} className={s.certName}>{name}</div>;
-      const active = current === id;
-      return <div key={id}>
-        <button className={s.certName} aria-expanded={active} aria-controls={"cert-"+id}
-          onClick={() => select(active ? undefined : id)}>{name}</button>
-        <div className={s.preview} id={"cert-"+id} hidden={!active}>{preview}</div>
-      </div>;
-    })}
-  </div>;
 }
 
 export function CopyEmail({ email, labels }: {

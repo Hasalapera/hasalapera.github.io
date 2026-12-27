@@ -45,7 +45,7 @@ export function ThemeToggle({ label }: ThemeToggleProps) {
     return () => system?.removeEventListener("change", sync);
   }, []);
 
-  function toggle() {
+  function applyTheme() {
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     chosen.current = true;
     document.documentElement.dataset.theme = next;
@@ -55,6 +55,25 @@ export function ThemeToggle({ label }: ThemeToggleProps) {
     } catch {
       // The explicit choice still applies for this page when writes are blocked.
     }
+  }
+
+  function toggle(event: React.MouseEvent<HTMLButtonElement>) {
+    const root = document.documentElement;
+    if (!document.startViewTransition || !root.hasAttribute("data-motion") ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      applyTheme();
+      return;
+    }
+    const rect = event.currentTarget.getBoundingClientRect();
+    root.style.setProperty("--theme-x", rect.left + rect.width / 2 + "px");
+    root.style.setProperty("--theme-y", rect.top + rect.height / 2 + "px");
+    root.classList.add("changing-theme");
+    const transition = document.startViewTransition(applyTheme);
+    transition.finished.finally(() => {
+      root.classList.remove("changing-theme");
+      root.style.removeProperty("--theme-x");
+      root.style.removeProperty("--theme-y");
+    });
   }
 
   return (

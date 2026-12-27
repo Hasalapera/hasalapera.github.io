@@ -59,3 +59,48 @@ button {
     scale: 1.1;
   }
 }
+
+/* Markers are added on first entry only when scroll reveals are enabled. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion] main h2[data-entered]::after {
+    transform-origin: left;
+    animation: pencil-line var(--duration) cubic-bezier(.32,.08,.21,1) backwards;
+  }
+  html[data-motion] [data-reveal="sketch"][data-entered] > svg {
+    animation: sketch-in calc(var(--duration) * 1.5) ease-out backwards;
+  }
+  html[data-motion] [data-entered] [data-plane] {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: paper-plane calc(var(--duration) * 2) ease-in-out;
+  }
+}
+@keyframes pencil-line {
+  from { transform: scaleX(0); }
+  72% { transform: scaleX(.86); }
+  78% { transform: scaleX(.87); }
+  to { transform: scaleX(1); }
+}
+@keyframes sketch-in {
+  from { clip-path: polygon(0 0, 0 0, -30% 100%, 0 100%); }
+  to { clip-path: polygon(0 0, 130% 0, 100% 100%, 0 100%); }
+}
+@keyframes paper-plane {
+  from { transform: translate(-52px, 36px) rotate(8deg); }
+  75% { transform: translate(6px, -4px) rotate(-3deg); }
+  to { transform: none; }
+}
+html.changing-theme::view-transition-old(root),
+html.changing-theme::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.changing-theme::view-transition-new(root) {
+    animation: theme-circle min(500ms, var(--duration)) ease-out both;
+  }
+}
+@keyframes theme-circle {
+  from { clip-path: circle(0 at var(--theme-x) var(--theme-y)); }
+  to { clip-path: circle(145vmax at var(--theme-x) var(--theme-y)); }
+}

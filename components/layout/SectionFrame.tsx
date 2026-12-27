@@ -18,7 +18,7 @@ export function SectionFrame({ id, title, children, wide, artwork }: SectionFram
         <h2 id={heading}>{title}</h2>
         {children}
       </div>
-      {artwork && <div className={s.art}>{artwork}</div>}
+      {artwork && <div className={s.art} data-reveal="sketch">{artwork}</div>}
     </section>
   );
 }

@@ -55,7 +55,7 @@ export function SketchStack({ groups, heading, label, shelf }: {
             onFocus: () => preview(undefined),
           };
         }
-        return <div className={s.row} key={group.id} style={{ zIndex: groups.length - index }} data-current={group === current}>
+        return <div className={s.row} data-reveal="shelf" key={group.id} style={{ zIndex: groups.length - index }} data-current={group === current}>
           <button type="button" data-shelf="" className={s.plate} {...controls()} aria-label={group.title}>
             <span className={s.drawing} aria-hidden="true">
               {shelf}

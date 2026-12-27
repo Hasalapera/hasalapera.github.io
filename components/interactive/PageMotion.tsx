@@ -12,12 +12,15 @@ export function PageMotion({ settings }: { settings: AnimationSettings }) {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const running = new Set<ReturnType<typeof animate>>();
     let disconnect: (() => void) | undefined;
+    const revealed = new Set<Element>();
     const seen = new WeakSet<Element>();
 
     function stop() {
       disconnect?.();
       for (const effect of running) effect.cancel();
       running.clear();
+      for (const element of revealed) element.removeAttribute("data-entered");
+      revealed.clear();
     }
 
     function start(initial = false) {
@@ -37,8 +40,19 @@ export function PageMotion({ settings }: { settings: AnimationSettings }) {
       const hero = document.querySelector("[data-hero-title]");
       if (initial && policy.heroTransition && hero && !location.hash && !window.scrollY) enter(hero, true);
       if (policy.scrollReveal && "IntersectionObserver" in window) {
-        const targets = document.querySelectorAll("main > section:not(#home) > div, main > div, main > img");
-        disconnect = inView(targets, element => { enter(element); });
+        const targets = document.querySelectorAll(
+          "main > section:not(#home, #skills) > div, main > div, main > img, main [data-reveal], main section h2"
+        );
+        disconnect = inView(targets, element => {
+          if (!element.matches("[data-reveal], h2")) {
+            enter(element);
+            return;
+          }
+          if (seen.has(element) || element.matches(":focus-within")) return;
+          seen.add(element);
+          revealed.add(element);
+          element.setAttribute("data-entered", "");
+        });
       }
     }
 
