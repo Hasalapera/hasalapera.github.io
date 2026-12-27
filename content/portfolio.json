@@ -96,6 +96,25 @@
           "alt": "Nothing yet"
         }
       }
+    },
+    {
+      "id": "c0716b03-379a-448e-8e22-163d2c17d640",
+      "visible": true,
+      "title": "Backend",
+      "skills": [
+        {
+          "id": "a3b14b2b-0c2a-4001-b3de-4131e1e6ab44",
+          "visible": true,
+          "name": "Node Js",
+          "example": "I use Node.js to build server-side applications and handle asynchronous operations."
+        },
+        {
+          "id": "07a1d0d5-e7e2-40b6-8e53-fa7fbd61e2f2",
+          "visible": true,
+          "name": "Express Js",
+          "example": "I use Express.js to build REST APIs, manage routes and handle middleware."
+        }
+      ]
     }
   ],
   "projects": [],
