@@ -267,3 +267,11 @@ test("studio layers share responsive sources and the high priority portrait fetc
     assert.ok(readFileSync(join(root, "public/media/portraits/hasala-studio" + suffix + ".webp")).length > 0);
   }
 });
+
+test("hero and footer names link to the homepage without a fragment", () => {
+  const html = render([], { name: "Test Owner", footer: { visible: true, showName: true, showBackToTop: true } });
+  const href = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/$/, "") + "/";
+  const link = '<a href="' + href + '">Test Owner</a>';
+  assert.ok(html.match(/<header>.*?<\/header>/s)?.[0].includes(link));
+  assert.ok(html.match(/<footer[^>]*>.*?<\/footer>/s)?.[0].includes(link));
+});

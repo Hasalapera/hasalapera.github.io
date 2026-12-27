@@ -1,3 +1,4 @@
+import { HomeName } from "../shared/HomeName";
 import s from "../sections/Portfolio.module.css";
 import { Fragment } from "react";
 import { StudioRail } from "../layout/StudioRail";
@@ -23,7 +24,7 @@ export function PortfolioPage({ portfolio }: { portfolio: PortfolioContent }) {
       </main>
       {footer.visible && (footer.showName || (first && footer.showBackToTop)) && (
         <footer className={s.footer}>
-          {footer.showName && <strong>{name}</strong>}
+          {footer.showName && <HomeName name={name} />}
           {first && footer.showBackToTop && <a href={"#" + first.id}>{labels.backToTop} ↑</a>}
         </footer>
       )}

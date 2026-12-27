@@ -1,3 +1,4 @@
+import { HomeName } from "../shared/HomeName";
 import { resolveMediaPath } from "../../lib/media/paths";
 import { MediaImage, ThemeMediaImage } from "../shared/MediaImage";
 import type { PortfolioContent, PortfolioLabels } from "../../lib/content/types";
@@ -19,7 +20,7 @@ export function HeroSection({
     <section id="home" className={s.hero}
       data-monochrome={portrait && portrait.photo.src === portrait.sketch.light.src && !portrait.sketch.dark || undefined}>
       <header>
-        <strong>{name}</strong>
+        <HomeName name={name} />
         {status && <span>{status}</span>}
       </header>
       <div className={s.stage}>

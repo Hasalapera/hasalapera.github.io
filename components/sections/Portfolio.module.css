@@ -106,7 +106,7 @@
 .social {
   gap: 1.5rem;
 }
-.social a, .footer a, .detail nav a {
+.social a, .footer > a, .detail nav a {
   text-decoration: underline;
   text-underline-offset: .35em;
 }
