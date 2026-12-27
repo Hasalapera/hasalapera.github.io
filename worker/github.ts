@@ -21,6 +21,39 @@ export function deny(status: number, message: string): never {
 export type Upload = { bytes: Uint8Array; width?: number; height?: number };
 export type Transport = (url: string, init: RequestInit) => Promise<Response>;
 
+// GraphQL errors can echo mutation variables. Return only known categories.
+function commitFailure(error: unknown, response: Response): never {
+  const { type, message, extensions } = (error ?? {}) as {
+    type?: string; message?: string; extensions?: { code?: string };
+  };
+  const code = type || extensions?.code;
+  const reason = typeof message === "string" ? message : "";
+  const id = response.headers.get("x-github-request-id");
+  const reference = id && /^[0-9A-F:]{8,80}$/i.test(id) ? " GitHub request ID " + id : "";
+  function fail(status: number, text: string): never {
+    deny(status, text + " Your draft is intact." + reference);
+  }
+  if (code === "STALE_DATA" || /expected head|expectedHeadOid|head oid|head has changed/i.test(reason))
+    fail(409, "GitHub main changed. Download the draft before merging edits.");
+  if (/protected branch|repository rule|required status|pull request is required/i.test(reason))
+    fail(409, "GitHub branch rules blocked the commit to main.");
+  if (/email.*(private|verified)|verified email/i.test(reason))
+    fail(422, "GitHub rejected the commit email. Check the account email settings.");
+  if (code === "RATE_LIMITED" || /rate limit/i.test(reason))
+    fail(429, "GitHub rate limit reached. Wait before retrying.");
+  if (code === "FORBIDDEN" || /resource not accessible|permission denied/i.test(reason))
+    fail(403, "GitHub denied commit access. Check the signed-in account and App authorization.");
+  if (code === "NOT_FOUND" || /could not resolve to a (repository|ref)/i.test(reason))
+    fail(409, "GitHub could not resolve the repository or main branch for this session.");
+  if (/base64|filechanges|file addition/i.test(reason))
+    fail(422, "GitHub rejected the file data in the commit.");
+  if (code === "UNPROCESSABLE" || code === "VALIDATION_FAILED" || code === "BAD_USER_INPUT")
+    fail(422, "GitHub rejected the commit input (" + code + ").");
+  if (extensions?.code === "variableMismatch" || /variable .*invalid value|field .*doesn't exist/i.test(reason))
+    fail(502, "GitHub rejected the editor's GraphQL request format.");
+  return fail(502, "GitHub did not confirm the commit. Check main before retrying.");
+}
+
 export function github(token: string, send: Transport = fetch) {
   async function api(path: string, body?: object, raw = false) {
     const response = await send("https://api.github.com" + path, {
@@ -92,17 +125,18 @@ export function github(token: string, send: Transport = fetch) {
     const json = Buffer.from(JSON.stringify(parsed.data, null, 2) + "\n");
     if (json.length > 950000) deny(413, "Portfolio JSON exceeds the editor limit.");
     additions.push({ path: file, contents: json.toString("base64") });
-    const result = await (await api("/graphql", {
+    const response = await api("/graphql", {
       query: `mutation Publish($input: CreateCommitOnBranchInput!) {
         createCommitOnBranch(input:$input) { commit { oid committedDate } }
       }`,
       variables: { input: { branch: { repositoryNameWithOwner: repo, branchName: "main" },
         expectedHeadOid: current.head, message: { headline: "Update portfolio content" },
         fileChanges: { additions } } },
-    })).json();
+    });
+    const result = await response.json();
     const commit = result.data?.createCommitOnBranch?.commit;
-    if (result.errors || !commit || !sha.test(commit.oid))
-      deny(409, "Commit not confirmed. Check the branch and permissions before retrying. Your draft is intact.");
+    if (!commit || !sha.test(commit.oid))
+      commitFailure(result.errors?.[0], response);
     // Git's blob identifier lets the next edit use the exact committed file version.
     const blob = Buffer.concat([Buffer.from("blob " + json.length + "\0"), json]);
     const version = Buffer.from(await crypto.subtle.digest("SHA-1", blob)).toString("hex");

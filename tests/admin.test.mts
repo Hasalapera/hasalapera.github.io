@@ -38,7 +38,8 @@ test("file validation and staging keep abandoned uploads out of public media", a
   const { src } = await api.upload(cv, "application/pdf");
   const media = join(root, "public/media");
   const { portrait, ...withoutPortrait } = snapshot.content;
-  const draft = { ...withoutPortrait, cv: src };
+  // The isolated media directory starts empty, including group artwork.
+  const draft = { ...withoutPortrait, skills: [], cv: src };
   assert.deepEqual(await readdir(media), []);
   await assert.rejects(api.save({ ...draft, seo: { socialImage: {
     src:"missing.jpg", width:1, height:1, alt:"Missing",

@@ -23,7 +23,7 @@ const project: Fields = {
 const skill: Fields = { name: "text", example: "long", visible: "flag" };
 const seo: Fields = { title: "optional", description: "optional", socialImage: "image" };
 const section: Fields = { title: "text", navigationLabel: "text", visible: "flag", showInNavigation: "flag" };
-const group: Fields = { title: "text", visible: "flag", skills: "skills", illustration: "pair" };
+const group: Fields = { title: "text", visible: "flag", skills: "skills" };
 const journey: Fields = { type: "type", title: "text", place: "text", startDate: "date", endDate: "date",
   current: "flag", description: "long", visible: "flag" };
 const cert: Fields = { title: "text", issuer: "text", issueDate: "date", expiryDate: "date",
@@ -157,7 +157,10 @@ export function FieldsPanel({ page, data, update, upload }: {
     </>;
     case "Projects": return <>{show}{list("projects","project",project,() => ({ ...item(), slug:"", title:"", summary:"",
       description:"", role:"", problem:"", solution:"", technologies:[], featured:false, gallery:[] }))}</>;
-    case "Skills": return <>{show}{list("skills","group",group,() => ({ ...item(), title:"", skills:[] }))}</>;
+    case "Skills": return <>{show}
+      <p>Shelf artwork follows the group title and visible skills automatically.</p>
+      {list("skills","group",group,() => ({ ...item(), title:"", skills:[] }))}
+    </>;
     case "My Journey": return <>{show}{list("journey","entry",journey,() => ({ ...item(), type:"education", title:"", place:"", current:false }))}</>;
     case "Certificates": return <>{show}{list("certifications","certificate",cert,() => ({ ...item(), title:"", issuer:"" }))}</>;
     case "Contact": return <>{show}{fields({email:"optional"},root,change)}

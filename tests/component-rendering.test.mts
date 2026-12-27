@@ -25,7 +25,7 @@ before(() => {
     "--target", "es2022", "--jsx", "react-jsx", "--strict", "--skipLibCheck",
     "--rewriteRelativeImportExtensions", "--types", "next", "--esModuleInterop", "--resolveJsonModule", "app/HomePage.tsx",
   ], { cwd: root, stdio: "inherit" });
-  for (const file of ["app/page", "components/sections/Portfolio", "components/layout/SectionFrame", "components/layout/StudioRail"]) {
+  for (const file of ["app/page", "components/sections/Portfolio", "components/sections/Skills", "components/layout/SectionFrame", "components/layout/StudioRail"]) {
     writeFileSync(join(compiled, file + ".module.css"), "");
   }
 });
@@ -146,7 +146,8 @@ test("hidden and empty sections remove dependent links including the Hero shortc
 
 test("an empty menu keeps the theme button without an empty navigation landmark", () => {
   const sections = configured("journey", "home").map(s => ({ ...s, showInNavigation: false }));
-  for (const html of [render([entry], { sections }), render([], { sections: [] })]) {
+  const footer = { visible: false, showName: false, showBackToTop: false };
+  for (const html of [render([entry], { sections, footer }), render([], { sections: [], footer })]) {
     assert.doesNotMatch(html, /<nav\b|<a\b[^>]*href="#/);
     assert.match(html, /<button [^>]*aria-pressed=/);
   }
@@ -197,4 +198,41 @@ test("each story section is named by its own visible heading after reordering", 
     ["about", "about-title", "about-title", "About &amp; interests"],
   ]);
   assert.doesNotMatch(html, /<p><\/p>/);
+});
+
+test("Sketch Stack preserves visible order, skips empty layers and works without artwork", () => {
+  const sections = configured("skills");
+  const item = { id: "a", name: "First tool", example: "First use", visible: true };
+  const group = { id: "first", title: "First group", visible: true, skills: [item] };
+  const excluded = [
+    { ...group, id: "empty", title: "Empty group", skills: [] },
+    { ...group, id: "private", title: "Hidden group", visible: false },
+    { ...group, id: "filtered", title: "Filtered group", skills: [{...item, visible: false}] },
+  ];
+  assert.doesNotMatch(render([], { sections, skills: excluded }), /id="skills"|href="#skills"/);
+  const html = render([], { sections, skills: [
+    ...excluded, group, { ...group, id: "second", title: "Next group",
+      skills: [{...item, name: "Next tool"}, {...item, id: "secret", visible: false, name: "Hidden tool"}] },
+  ] });
+  assert.match(html, /id="skills-title".*id="skill-detail".*First tool.*First use.*First group.*Next group.*Next tool/s);
+  assert.doesNotMatch(html, /Empty group|Hidden group|Filtered group|Hidden tool/);
+});
+
+test("shelf art follows the topic, then visible names, without showing legacy uploads", () => {
+  const group = (id: string, title: string, name: string) => ({
+    id, title, visible: true,
+    illustration: { light: { src: "old.png", width: 80, height: 80, alt: "Legacy" } },
+    skills: [{ id: "primary", visible: true, name, example: "Example" },
+      { id: "other", visible: false, name: "React", example: "Hidden" }],
+  });
+  const html = render([], { sections: configured("skills"), skills: [
+    group("a", "FRONT-end", "Git"), group("b", "Back End", "Java"),
+    group("c", "Storage", "SQL"), group("d", "Tools", "Git"),
+    group("e", "Custom", "React"), group("f", "Custom", "Unknown"),
+    group("g", "Cloud & DevOps", "Other"), group("h", "Mobile", "Other"),
+    group("i", "UI/UX", "Other"),
+  ] });
+  assert.deepEqual(Array.from(html.matchAll(/data-sketch="([^"]+)"/g), match => match[1]),
+    ["frontend", "backend", "database", "tools", "frontend", "code", "cloud", "mobile", "design"]);
+  assert.doesNotMatch(html, /old\.png/);
 });

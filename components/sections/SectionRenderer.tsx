@@ -6,13 +6,14 @@ import {
   getVisibleProjects, getVisibleSkillGroups, getVisibleCertifications, getVisibleSocialLinks,
 } from "../../lib/content/selectors";
 import { resolveMediaPath } from "../../lib/media/paths";
-import { Certificates, Skills } from "../interactive/PortfolioControls";
+import { Certificates } from "../interactive/PortfolioControls";
 import { SectionFrame } from "../layout/SectionFrame";
-import { MediaImage, ThemeMediaImage } from "../shared/MediaImage";
+import { MediaImage } from "../shared/MediaImage";
 import { AboutSection } from "./AboutSection";
 import { ContactSection } from "./ContactSection";
 import { HeroSection } from "./HeroSection";
 import { JourneySection } from "./JourneySection";
+import { SkillsSection } from "./SkillsSection";
 import { WorkSection } from "./WorkSection";
 import s from "./Portfolio.module.css";
 
@@ -35,13 +36,7 @@ function createRenderers(data: Readonly<PortfolioContent>) {
     about: ({ title }) => <AboutSection title={title} biography={data.about} interests={data.interests}
       desk={illustrations.desk} cv={cv} cvLabel={labels.cv} />,
     work: ({ title }) => <WorkSection title={title} projects={getVisibleProjects(data)} />,
-    skills: ({ title }) => (
-      <SectionFrame id="skills" title={title} wide>
-        <Skills example={labels.skillExample} groups={getVisibleSkillGroups(data).map(({ id, title, skills, illustration }) => ({
-          id, title, skills, artwork: illustration && <ThemeMediaImage asset={illustration} />,
-        }))} />
-      </SectionFrame>
-    ),
+    skills: ({ title }) => <SkillsSection title={title} label={labels.skillExample} groups={getVisibleSkillGroups(data)} />,
     journey: ({ title }) => <JourneySection title={title} entries={getVisibleJourneyEntries(data)}
       labels={labels} bridge={illustrations.bridge} />,
     certifications: ({ title }) => (

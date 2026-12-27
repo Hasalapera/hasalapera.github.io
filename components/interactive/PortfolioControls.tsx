@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import type { JourneyType, PortfolioLabels, SkillGroup } from "../../lib/content/types";
+import { useEffect, useState, type ReactNode } from "react";
+import type { JourneyType, PortfolioLabels } from "../../lib/content/types";
 import s from "../sections/Portfolio.module.css";
 
 export function JourneyFilters({ entries, labels }: {
@@ -19,27 +19,6 @@ export function JourneyFilters({ entries, labels }: {
       {entries.map(item => <div key={item.id} hidden={selected !== "all" && selected !== item.type}>{item.content}</div>)}
     </div>
   </>;
-}
-
-export function Skills({ groups, example }: {
-  groups: (Pick<SkillGroup, "id" | "title" | "skills"> & { artwork: ReactNode })[];
-  example: string;
-}) {
-  const [selected, select] = useState<string | null>(groups[0]?.id);
-  return <div className={s.stack}>
-    {groups.map(group => {
-      const active = group.id === selected;
-      const panel = "skills-" + group.id;
-      return <div className={s.layer} key={group.id}>
-        <button onClick={() => select(active ? null : group.id)} aria-expanded={active} aria-controls={panel}>
-          {group.artwork}<span>{group.title}</span>
-        </button>
-        <dl id={panel} hidden={!active}>
-          {group.skills.map(skill => <div key={skill.id}><dt>{skill.name}</dt><dd><em>{example}</em> {skill.example}</dd></div>)}
-        </dl>
-      </div>;
-    })}
-  </div>;
 }
 
 export function Certificates({ items }: {
@@ -63,22 +42,33 @@ export function Certificates({ items }: {
 export function CopyEmail({ email, labels }: {
   email: string; labels: Pick<PortfolioLabels, "copyEmail" | "copied" | "copyFailed">;
 }) {
-  const [message, setMessage] = useState("");
+  const [feedback, setFeedback] = useState<{ copied: boolean } | null>(null);
+  useEffect(() => {
+    if (!feedback) return;
+    const timer = window.setTimeout(() => setFeedback(null), 2500);
+    return () => window.clearTimeout(timer);
+  }, [feedback]);
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(email);
-      setMessage(labels.copied);
+      setFeedback({ copied: true });
     } catch {
-      setMessage(labels.copyFailed);
+      setFeedback({ copied: false });
     }
   }
   return <div className={s.email}>
     <span>{email}</span>
-    <button aria-label={labels.copyEmail} title={labels.copyEmail} onClick={copy}>
+    <button type="button" aria-label={labels.copyEmail} onClick={copy}>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
         <rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/>
       </svg>
     </button>
-    <small role="status">{message}</small>
+    <small role="status" aria-atomic="true">{feedback && <>
+      {feedback.copied && <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="m3 8 3 3 7-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+      </svg>}
+      {feedback.copied ? labels.copied : labels.copyFailed}
+    </>}</small>
   </div>;
 }

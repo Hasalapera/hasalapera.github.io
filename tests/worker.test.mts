@@ -10,7 +10,7 @@ const head = "a".repeat(40), version = "b".repeat(40), next = "c".repeat(40);
 const original = JSON.parse(readFileSync(new URL("../content/portfolio.json", import.meta.url), "utf8"));
 const snapshot = { head, version, content: { ...original, name: "Updated draft" } };
 
-function fixture(owner = ownerId, allow = true) {
+function fixture(owner = ownerId, allow = true, graphql?: unknown) {
   const commits: { branch: {branchName:string;repositoryNameWithOwner:string}; expectedHeadOid:string;
     fileChanges: {additions: {path:string;contents:string}[]} }[] = [];
   const calls: string[] = [];
@@ -34,6 +34,7 @@ function fixture(owner = ownerId, allow = true) {
     if (path === "/graphql") {
       const input = JSON.parse(String(init.body)).variables.input;
       commits.push(input);
+      if (graphql) return Response.json(graphql, {headers:{"x-github-request-id":"ABCD:1234"}});
       return Response.json({ data:{createCommitOnBranch:{commit:{oid:next,committedDate:"2026-02-01"}}} });
     }
     throw Error("Unexpected GitHub call " + path);
@@ -151,6 +152,29 @@ test("commit includes only content and approved referenced uploads with expected
   assert.deepEqual(commit.branch,{repositoryNameWithOwner:repo,branchName:"main"});
   assert.deepEqual(commit.fileChanges.additions.map(a=>a.path),["public/media/"+src,"content/portfolio.json"]);
   assert.deepEqual(JSON.parse(Buffer.from(commit.fileChanges.additions[1].contents,"base64").toString()),input.content);
+});
+
+test("publish failures distinguish GitHub errors without returning raw payloads or retrying",async()=>{
+  for (const [type,reason,status,match] of [
+    ["FORBIDDEN","",403,/denied commit access/],
+    ["UNPROCESSABLE","expected head",409,/main changed/],
+    ["FORBIDDEN","protected branch",409,/branch rules/],
+    ["RATE_LIMITED","",429,/rate limit/],
+    ["NOT_FOUND","",409,/could not resolve/],
+    ["UNPROCESSABLE","",422,/commit input/],
+    ["UNKNOWN","",502,/Check main/],
+  ] as const) {
+    const f=fixture(ownerId,true,{errors:[{type,message:reason+" sensitive draft text"}]});
+    await f.signin();
+    const {csrf}=await (await f.get("/access")).json();
+    const response=await f.post("/save",csrf,JSON.stringify(snapshot));
+    assert.equal(response.status,status);
+    const {error}=await response.json();
+    assert.match(error,match);
+    assert.match(error,/ABCD:1234/);
+    assert.doesNotMatch(error,/sensitive draft text/);
+    assert.equal(f.commits.length,1);
+  }
 });
 
 test("failed deployments preserve the earlier live revision",async()=>{
