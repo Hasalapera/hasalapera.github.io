@@ -102,9 +102,21 @@
   height: 100%;
   object-fit: contain;
 }
-/* The outline fits only this opaque studio image. Replacements keep their own alpha. */
+/* Fade once after the color and grayscale layers are composited. */
+.portrait:has(img), .portraitFade {
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 5%, #000 72%, #000f 74%,
+      #000d 80%, #0007 87%, #0002 94%, transparent 99%),
+    radial-gradient(ellipse 50% 76% at 50% 36%,
+      #000 66%, #000e 73%, #0008 84%, #0002 94%, transparent 100%),
+    var(--portrait-outline, linear-gradient(#000, #000));
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  mask-composite: intersect;
+}
+/* Keep the silhouette specific to the original opaque studio portrait. */
 .portrait:has(img[src$="/portraits/hasala-studio.png"], img[src$="/portraits/hasala-studio.webp"]) {
-  mask: url("./studio-outline.svg") center / contain no-repeat;
+  --portrait-outline: url("./studio-outline.svg");
 }
 .portrait > [aria-hidden] {
   clip-path: inset(0 50% 0 0);
